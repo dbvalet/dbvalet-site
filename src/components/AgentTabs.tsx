@@ -2,12 +2,19 @@ import { useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { Check, Copy } from 'lucide-react';
 
+interface TomlLine {
+  kind: 'section' | 'kv' | 'blank';
+  section?: string;
+  key?: string;
+  value?: string;
+}
+
 interface TabConfig {
   id: string;
   label: string;
   summary: string;
   command: string;
-  toml: string;
+  toml: TomlLine[];
   output: string[];
 }
 
@@ -18,11 +25,13 @@ const TABS: TabConfig[] = [
     summary:
       'Launch Claude Code with a read-only temporary login. Claude queries the schema through standard PG* environment variables.',
     command: 'dbvalet run -- claude',
-    toml: `[databases.app]
-max_ttl_minutes = 480
-
-[databases.app.roles]
-reader = { member_of = "dbvalet_reader", read_only = true }`,
+    toml: [
+      { kind: 'section', section: '[databases.app]' },
+      { kind: 'kv', key: 'max_ttl_minutes', value: '480' },
+      { kind: 'blank' },
+      { kind: 'section', section: '[databases.app.roles]' },
+      { kind: 'kv', key: 'reader', value: '{ member_of = "dbvalet_reader", read_only = true }' },
+    ],
     output: [
       '$ dbvalet run -- claude',
       'Claude Code inherits DATABASE_URL -> 127.0.0.1:54321/app',
@@ -34,13 +43,15 @@ reader = { member_of = "dbvalet_reader", read_only = true }`,
     id: 'codex',
     label: 'Codex',
     summary:
-      'Wrap Codex CLI directly. If the agent prints its environment or logs a connection string, only the run token appears.',
+      'Wrap Codex CLI directly. If the agent prints its environment or logs a connection string, only the per-run token appears.',
     command: 'dbvalet run -- codex',
-    toml: `[databases.app]
-max_ttl_minutes = 480
-
-[databases.app.roles]
-reader = { member_of = "dbvalet_reader", read_only = true }`,
+    toml: [
+      { kind: 'section', section: '[databases.app]' },
+      { kind: 'kv', key: 'max_ttl_minutes', value: '480' },
+      { kind: 'blank' },
+      { kind: 'section', section: '[databases.app.roles]' },
+      { kind: 'kv', key: 'reader', value: '{ member_of = "dbvalet_reader", read_only = true }' },
+    ],
     output: [
       '$ dbvalet run -- codex',
       'Codex inherits PGHOST=127.0.0.1 PGPORT=54321 PGDATABASE=app',
@@ -54,11 +65,13 @@ reader = { member_of = "dbvalet_reader", read_only = true }`,
     summary:
       'Start a Cursor agent task or terminal command inside dbvalet. Add --no-sql-log when you want SQL text kept off disk.',
     command: 'dbvalet run --no-sql-log -- cursor-agent',
-    toml: `[databases.app]
-max_ttl_minutes = 240
-
-[databases.app.roles]
-reader = { member_of = "dbvalet_reader", read_only = true }`,
+    toml: [
+      { kind: 'section', section: '[databases.app]' },
+      { kind: 'kv', key: 'max_ttl_minutes', value: '240' },
+      { kind: 'blank' },
+      { kind: 'section', section: '[databases.app.roles]' },
+      { kind: 'kv', key: 'reader', value: '{ member_of = "dbvalet_reader", read_only = true }' },
+    ],
     output: [
       '$ dbvalet run --no-sql-log -- cursor-agent',
       'sql_log: disabled (statement text and command arguments stay off disk)',
@@ -72,11 +85,13 @@ reader = { member_of = "dbvalet_reader", read_only = true }`,
     summary:
       'Any tool that understands PostgreSQL environment variables works out of the box, including psql, scripts, and test runners.',
     command: "dbvalet run -- psql -c 'SELECT count(*) FROM orders'",
-    toml: `[databases.app]
-max_ttl_minutes = 480
-
-[databases.app.roles]
-reader = { member_of = "dbvalet_reader", read_only = true }`,
+    toml: [
+      { kind: 'section', section: '[databases.app]' },
+      { kind: 'kv', key: 'max_ttl_minutes', value: '480' },
+      { kind: 'blank' },
+      { kind: 'section', section: '[databases.app.roles]' },
+      { kind: 'kv', key: 'reader', value: '{ member_of = "dbvalet_reader", read_only = true }' },
+    ],
     output: [
       "$ dbvalet run -- psql -c 'SELECT count(*) FROM orders'",
       ' count ',
@@ -91,12 +106,14 @@ reader = { member_of = "dbvalet_reader", read_only = true }`,
     summary:
       'When an agent needs write access, grant a dedicated NOLOGIN group role only what it should touch and declare it in dbvalet.toml.',
     command: 'dbvalet run --role writer -- claude',
-    toml: `[databases.app]
-max_ttl_minutes = 120
-
-[databases.app.roles]
-reader = { member_of = "dbvalet_reader", read_only = true }
-writer = { member_of = "app_writer", read_only = false }`,
+    toml: [
+      { kind: 'section', section: '[databases.app]' },
+      { kind: 'kv', key: 'max_ttl_minutes', value: '120' },
+      { kind: 'blank' },
+      { kind: 'section', section: '[databases.app.roles]' },
+      { kind: 'kv', key: 'reader', value: '{ member_of = "dbvalet_reader", read_only = true }' },
+      { kind: 'kv', key: 'writer', value: '{ member_of = "app_writer", read_only = false }' },
+    ],
     output: [
       '$ dbvalet run --role writer -- claude',
       'doctor & run refuse superuser, CREATEROLE, BYPASSRLS, REPLICATION, or pg_* roles',
@@ -107,29 +124,15 @@ writer = { member_of = "app_writer", read_only = false }`,
 ];
 
 const PROVIDERS = [
-  {
-    name: 'PostgreSQL 15-19',
-    note: 'Tested in CI against real PostgreSQL 15 through 19. Refuses EOL PostgreSQL 14.',
-  },
-  {
-    name: 'Neon',
-    note: 'Works with direct and -pooler endpoints (TLS + channel_binding=require).',
-  },
-  {
-    name: 'AWS RDS & Aurora',
-    note: 'Pass ?sslrootcert=/path/to/global-bundle.pem (or regional CA bundle) at login.',
-  },
-  {
-    name: 'Supabase (direct)',
-    note: 'Use the direct host with ?sslrootcert=/path/to/prod-ca-2021.crt.',
-  },
-  {
-    name: 'Local Postgres',
-    note: 'Add --allow-plaintext for loopback hosts (localhost, 127.0.0.1, ::1) only.',
-  },
+  { name: 'PostgreSQL 15-19', note: 'CI-tested against 15 through 19 (refuses EOL 14)' },
+  { name: 'Neon', note: 'Direct & -pooler endpoints (channel_binding=require)' },
+  { name: 'AWS RDS & Aurora', note: 'Pass ?sslrootcert=/path/to/global-bundle.pem' },
+  { name: 'Supabase (direct)', note: 'Direct host with ?sslrootcert=/path/to/prod-ca-2021.crt' },
+  { name: 'Local Postgres', note: 'Loopback only with --allow-plaintext' },
 ];
 
-const SPRING = { type: 'spring' as const, bounce: 0, duration: 0.35 };
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+const SPRING = { type: 'spring' as const, stiffness: 680, damping: 44 };
 
 export function AgentTabs() {
   const [activeId, setActiveId] = useState(TABS[0].id);
@@ -138,6 +141,7 @@ export function AgentTabs() {
   const active = TABS.find((t) => t.id === activeId) ?? TABS[0];
 
   const copyCommand = async () => {
+    if (!navigator.clipboard?.writeText) return;
     try {
       await navigator.clipboard.writeText(active.command);
       setCopied(true);
@@ -152,7 +156,7 @@ export function AgentTabs() {
       <section id="agents" className="border-t border-[var(--border-hairline)] py-20 sm:py-28">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
-            <p className="eyebrow">02 / Works with any command</p>
+            <p className="eyebrow">04 / Works with any command</p>
             <h2 className="display-section mt-3 text-3xl font-medium tracking-tight text-[var(--text-primary)] sm:text-4xl">
               Wrap your agent with one flag.{' '}
               <span className="text-[var(--text-muted)]">
@@ -162,7 +166,11 @@ export function AgentTabs() {
           </div>
 
           {/* Tab selector */}
-          <div className="mt-10 flex flex-wrap items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1.5">
+          <div
+            role="tablist"
+            aria-label="Agent examples"
+            className="mt-10 flex flex-wrap items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1.5"
+          >
             {TABS.map((tab) => {
               const isSelected = tab.id === active.id;
               return (
@@ -198,10 +206,10 @@ export function AgentTabs() {
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={active.id}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.18 }}
+              initial={{ opacity: 0, filter: 'blur(2px)', y: 4 }}
+              animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
+              exit={{ opacity: 0, filter: 'blur(2px)', y: -4 }}
+              transition={{ duration: 0.2, ease: EASE_OUT }}
               className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12"
             >
               {/* Left: Command + Output */}
@@ -209,7 +217,7 @@ export function AgentTabs() {
                 <div>
                   <p className="text-sm leading-relaxed text-zinc-300">{active.summary}</p>
 
-                  <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/40 px-4 py-3">
+                  <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/45 px-4 py-3">
                     <code className="overflow-x-auto font-mono-code text-[13px] text-white">
                       <span className="mr-2 select-none text-emerald-400">$</span>
                       {active.command}
@@ -247,8 +255,8 @@ export function AgentTabs() {
                 </div>
               </div>
 
-              {/* Right: dbvalet.toml */}
-              <div className="surface-panel flex flex-col justify-between rounded-2xl p-5 sm:p-6 lg:col-span-5">
+              {/* Right: Syntax-highlighted dbvalet.toml */}
+              <div className="surface-panel specular-top flex flex-col justify-between rounded-2xl p-5 sm:p-6 lg:col-span-5">
                 <div>
                   <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
                     <span className="font-mono-code text-xs font-medium text-[var(--text-primary)]">
@@ -258,9 +266,25 @@ export function AgentTabs() {
                       safe to commit
                     </span>
                   </div>
-                  <pre className="mt-4 overflow-x-auto font-mono-code text-[12.5px] leading-relaxed text-[var(--text-secondary)]">
-                    <code>{active.toml}</code>
-                  </pre>
+                  <div className="mt-4 overflow-x-auto font-mono-code text-[12.5px] leading-relaxed">
+                    {active.toml.map((row, idx) => {
+                      if (row.kind === 'blank') return <div key={idx} className="h-3" />;
+                      if (row.kind === 'section') {
+                        return (
+                          <div key={idx} className="font-medium text-[var(--accent)]">
+                            {row.section}
+                          </div>
+                        );
+                      }
+                      return (
+                        <div key={idx} className="whitespace-pre text-[var(--text-secondary)]">
+                          <span className="text-[var(--text-primary)]">{row.key}</span>
+                          <span className="text-[var(--text-muted)]"> = </span>
+                          <span>{row.value}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
 
                 <p className="mt-5 border-t border-[var(--border-hairline)] pt-4 text-xs leading-relaxed text-[var(--text-muted)]">
@@ -270,8 +294,8 @@ export function AgentTabs() {
             </motion.div>
           </AnimatePresence>
 
-          {/* Compatibility strip */}
-          <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {/* Compatibility matrix */}
+          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {PROVIDERS.map((provider) => (
               <div key={provider.name} className="surface-panel rounded-xl p-4">
                 <div className="flex items-center gap-2">
@@ -280,7 +304,7 @@ export function AgentTabs() {
                     {provider.name}
                   </h3>
                 </div>
-                <p className="mt-2 text-xs leading-relaxed text-[var(--text-muted)]">
+                <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
                   {provider.note}
                 </p>
               </div>

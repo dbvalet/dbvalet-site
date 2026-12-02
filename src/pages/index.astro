@@ -3,7 +3,9 @@ import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import { InstallPill } from '../components/InstallPill';
 import { HeroTerminalDemo } from '../components/HeroTerminalDemo';
-import ArchitectureFlow from '../components/ArchitectureFlow.astro';
+import { LeakStory } from '../components/LeakStory';
+import { BoundaryPlayground } from '../components/BoundaryPlayground';
+import { ArchitectureRail } from '../components/ArchitectureRail';
 import { AgentTabs } from '../components/AgentTabs';
 import SecuritySection from '../components/SecuritySection.astro';
 import { QuickstartSection } from '../components/QuickstartSection';
@@ -14,31 +16,39 @@ import Footer from '../components/Footer.astro';
   <Header />
 
   <main>
-    {/* Hero */}
-    <section class="relative overflow-x-clip pt-14 pb-20 sm:pt-20 sm:pb-24">
-      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div class="max-w-3xl">
+    {/* Hero with subtle Linear/Raycast radial stage light + masked grid */}
+    <section class="hero-atmosphere relative overflow-x-clip pt-14 pb-20 sm:pt-22 sm:pb-28">
+      <div
+        aria-hidden="true"
+        class="hero-grid-mask pointer-events-none absolute inset-0"
+      />
+
+      <div class="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-3xl text-center">
           <a
             href="https://github.com/dbvalet/dbvalet/releases/tag/v0.1.0"
             target="_blank"
             rel="noreferrer"
-            class="press-tactile inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1 font-mono-code text-xs text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+            class="press-tactile inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)]/90 px-3.5 py-1 font-mono-code text-xs text-[var(--text-muted)] backdrop-blur-sm hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
           >
-            <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+            <span class="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+              <span class="animate-beacon absolute inline-flex h-full w-full rounded-full bg-[var(--accent)]" />
+              <span class="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent)]" />
+            </span>
             <span>
-              v0.1.0 released · PostgreSQL 15-19 · <span class="whitespace-nowrap">Apache-2.0</span>
+              v0.1.0 · PostgreSQL 15-19 · <span class="whitespace-nowrap">Apache-2.0</span>
             </span>
           </a>
 
-          <h1 class="display-hero mt-6 text-4xl font-medium tracking-tight text-[var(--text-primary)] sm:text-5xl lg:text-[60px]">
+          <h1 class="display-hero mt-6 text-4xl font-medium tracking-tight text-[var(--text-primary)] sm:text-6xl lg:text-[64px]">
             A valet key for your PostgreSQL database.
           </h1>
 
-          <p class="mt-5 max-w-2xl text-base leading-relaxed text-[var(--text-muted)] sm:text-lg">
-            Give Claude Code, Codex, Cursor, or any CLI command a temporary Postgres login behind a local proxy. Your admin password stays in the OS keychain, queries log locally with redaction, and the login is dropped when the command exits.
+          <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[var(--text-muted)] sm:text-lg">
+            Hand Claude Code, Codex, Cursor, or any CLI command a temporary Postgres login behind a local proxy. Your master password stays locked in your OS keychain, and the login disappears when the command exits.
           </p>
 
-          <div class="mt-8 flex flex-wrap items-center gap-3">
+          <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
             <InstallPill client:load />
 
             <a
@@ -51,7 +61,7 @@ import Footer from '../components/Footer.astro';
             </a>
           </div>
 
-          <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1.5 font-mono-code text-xs text-[var(--text-muted)]">
+          <div class="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 font-mono-code text-xs text-[var(--text-muted)]">
             <span>macOS &amp; Linux</span>
             <span aria-hidden="true">·</span>
             <span>TLS verify-full</span>
@@ -62,16 +72,29 @@ import Footer from '../components/Footer.astro';
           </div>
         </div>
 
-        {/* Scripted interactive terminal + boundary telemetry demo */}
-        <div class="mt-12 sm:mt-14">
+        {/* Living terminal + Valet Keycard product stage */}
+        <div class="mt-12 sm:mt-16">
           <HeroTerminalDemo client:load />
         </div>
       </div>
     </section>
 
-    <ArchitectureFlow />
+    {/* Act 1: Feel the problem first — Before vs. After transcript leak */}
+    <LeakStory client:visible />
+
+    {/* Act 2: Interactive failure playground — try to break it */}
+    <BoundaryPlayground client:visible />
+
+    {/* Act 3: Animated signal-flow architecture */}
+    <ArchitectureRail client:visible />
+
+    {/* Act 4: Works with any command + provider matrix */}
     <AgentTabs client:visible />
+
+    {/* Act 5: Clear guarantees & honest threat model */}
     <SecuritySection />
+
+    {/* Act 6: 4-command quickstart + replayable doctor waterfall */}
     <QuickstartSection client:visible />
   </main>
 
