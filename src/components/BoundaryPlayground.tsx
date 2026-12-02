@@ -3,11 +3,12 @@ import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import {
   Ban,
   CheckCircle2,
-  EyeOff,
+  KeyRound,
   RotateCcw,
   Skull,
   Terminal,
 } from 'lucide-react';
+import { SpotlightCard } from './SpotlightCard';
 
 interface TraceLine {
   kind: 'cmd' | 'dim' | 'out' | 'err' | 'ok';
@@ -19,7 +20,7 @@ interface Scenario {
   tag: string;
   title: string;
   subtitle: string;
-  icon: 'leak' | 'delete' | 'kill';
+  icon: 'delete' | 'password' | 'kill';
   verdictTitle: string;
   verdictDetail: string;
   lines: TraceLine[];
@@ -27,40 +28,14 @@ interface Scenario {
 
 const SCENARIOS: Scenario[] = [
   {
-    id: 'leak',
-    tag: 'MISHAP 01',
-    title: 'Agent prints DATABASE_URL',
-    subtitle: 'Credentials land in tool output or provider logs',
-    icon: 'leak',
-    verdictTitle: 'Only a dead loopback token leaks',
-    verdictDetail:
-      'The leaked string points to 127.0.0.1 with a single-run token. After exit, the proxy port is closed and the temporary role no longer exists.',
-    lines: [
-      { kind: 'dim', text: '# inside agent tool call:' },
-      { kind: 'cmd', text: 'node -e "console.log(process.env.DATABASE_URL)"' },
-      {
-        kind: 'out',
-        text: 'postgresql://dbvalet_7k2m9x4p1q8n5r3v:vlt_run_9f3c4a2e@127.0.0.1:54321/app',
-      },
-      { kind: 'dim', text: '# someone copies that URL from the transcript 2 minutes later:' },
-      {
-        kind: 'cmd',
-        text: 'psql "postgresql://dbvalet_7k2m9x4p1q8n5r3v:vlt_run_9f3c4a2e@127.0.0.1:54321/app"',
-      },
-      { kind: 'err', text: 'psql: error: connection to server at "127.0.0.1", port 54321 failed: Connection refused' },
-      { kind: 'err', text: 'upstream check -> FATAL: role "dbvalet_7k2m9x4p1q8n5r3v" does not exist' },
-      { kind: 'ok', text: 'master credential `app_admin` never left OS Keychain' },
-    ],
-  },
-  {
     id: 'delete',
-    tag: 'MISHAP 02',
+    tag: 'MISHAP 01',
     title: 'Agent runs DELETE FROM orders',
-    subtitle: 'Even if it disables default_transaction_read_only',
+    subtitle: 'Even after disabling default_transaction_read_only',
     icon: 'delete',
     verdictTitle: 'PostgreSQL itself blocks the write',
     verdictDetail:
-      'dbvalet does not rely on brittle SQL regex filters. The proxy logs the statement, and PostgreSQL grants on dbvalet_reader reject the mutation.',
+      'dbvalet does not rely on fragile SQL regex filters. The proxy logs the query, and PostgreSQL grants on dbvalet_reader reject the mutation.',
     lines: [
       { kind: 'dim', text: '# agent tries a destructive query on the default reader role:' },
       { kind: 'cmd', text: "psql -c 'DELETE FROM orders WHERE created_at < now();'" },
@@ -71,7 +46,26 @@ const SCENARIOS: Scenario[] = [
         text: "psql -c 'SET default_transaction_read_only = off; DELETE FROM orders;'",
       },
       { kind: 'err', text: 'ERROR:  permission denied for table orders (SQLSTATE 42501)' },
-      { kind: 'ok', text: 'logged in runs/7k2m9x4p1q8n5r3v · 0 rows touched' },
+      { kind: 'ok', text: 'statement recorded in runs/7k2m9x4p1q8n5r3v · 0 rows touched' },
+    ],
+  },
+  {
+    id: 'password',
+    tag: 'MISHAP 02',
+    title: 'Agent tries ALTER ROLE PASSWORD',
+    subtitle: 'Attempting to bypass the proxy directly',
+    icon: 'password',
+    verdictTitle: 'Temporary role still dies on exit or max_ttl',
+    verdictDetail:
+      'Honest ADR-0002 limit: Postgres lets any login change its own password. When the run ends, dbvalet terminates direct sessions and drops the role anyway. Use pg_hba.conf / firewall rules for network isolation.',
+    lines: [
+      { kind: 'dim', text: '# agent resets its own temporary login password through the proxy:' },
+      { kind: 'cmd', text: "psql -c \"ALTER ROLE CURRENT_USER PASSWORD 'bypass_pw';\"" },
+      { kind: 'out', text: 'ALTER ROLE   # logged locally as ALTER ROLE CURRENT_USER PASSWORD [REDACTED]' },
+      { kind: 'dim', text: '# command exits (or reaches max_ttl_minutes):' },
+      { kind: 'ok', text: 'dbvalet -> pg_terminate_backend() kills all direct + proxied sessions' },
+      { kind: 'ok', text: 'dbvalet -> DROP ROLE dbvalet_7k2m9x4p1q8n5r3v' },
+      { kind: 'err', text: 'direct retry -> FATAL: role "dbvalet_7k2m9x4p1q8n5r3v" does not exist' },
     ],
   },
   {
@@ -82,13 +76,13 @@ const SCENARIOS: Scenario[] = [
     icon: 'kill',
     verdictTitle: 'Password self-expires, ledger sweeps role',
     verdictDetail:
-      'The loopback proxy dies immediately, the role password stops accepting logins within 15 minutes, and dbvalet gc (or your next run) drops it.',
+      'The loopback proxy closes immediately, the temporary login expires within 15 minutes on its own, and dbvalet gc (or your next run) drops it cleanly.',
     lines: [
       { kind: 'dim', text: '# force-killing dbvalet while Claude is still running:' },
       { kind: 'cmd', text: 'kill -9 $(pgrep dbvalet)' },
       { kind: 'out', text: 'proxy socket 127.0.0.1:54321 closed immediately by kernel' },
       { kind: 'out', text: 'role `dbvalet_f3oxlbbh7hr266nv` VALID UNTIL reaches +15m -> login expired' },
-      { kind: 'dim', text: '# later, either `dbvalet gc` or your next `dbvalet run` reads the flock ledger:' },
+      { kind: 'dim', text: '# later, `dbvalet gc` or your next `dbvalet run` reads the flock ledger:' },
       { kind: 'cmd', text: 'dbvalet gc' },
       { kind: 'ok', text: '`app`: dropped the leftover login `dbvalet_f3oxlbbh7hr266nv`' },
     ],
@@ -100,8 +94,8 @@ const SPRING = { type: 'spring' as const, stiffness: 680, damping: 44 };
 
 function ScenarioIcon({ kind, active }: { kind: Scenario['icon']; active: boolean }) {
   const cls = `h-4 w-4 ${active ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'}`;
-  if (kind === 'leak') return <EyeOff className={cls} aria-hidden="true" />;
   if (kind === 'delete') return <Ban className={cls} aria-hidden="true" />;
+  if (kind === 'password') return <KeyRound className={cls} aria-hidden="true" />;
   return <Skull className={cls} aria-hidden="true" />;
 }
 
@@ -109,16 +103,30 @@ export function BoundaryPlayground() {
   const [selectedId, setSelectedId] = useState(SCENARIOS[0].id);
   const [runNonce, setRunNonce] = useState(0);
 
-  const active = SCENARIOS.find((s) => s.id === selectedId) ?? SCENARIOS[0];
+  const activeIndex = Math.max(
+    0,
+    SCENARIOS.findIndex((s) => s.id === selectedId)
+  );
+  const active = SCENARIOS[activeIndex];
 
   const handleSelect = (id: string) => {
     setSelectedId(id);
     setRunNonce((n) => n + 1);
   };
 
+  const handleKeyDown = (event: React.KeyboardEvent, idx: number) => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      handleSelect(SCENARIOS[(idx + 1) % SCENARIOS.length].id);
+    } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+      event.preventDefault();
+      handleSelect(SCENARIOS[(idx - 1 + SCENARIOS.length) % SCENARIOS.length].id);
+    }
+  };
+
   return (
     <MotionConfig reducedMotion="user">
-      <section id="playground" className="border-t border-[var(--border-hairline)] py-20 sm:py-28">
+      <section id="playground" className="border-t border-[var(--border-hairline)] py-20 sm:py-26">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <p className="eyebrow">02 / Try to break it</p>
@@ -130,49 +138,54 @@ export function BoundaryPlayground() {
             </h2>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-12">
             {/* Left selector rail */}
             <div
               role="tablist"
               aria-label="Failure scenarios"
               className="flex flex-col gap-3 lg:col-span-5"
             >
-              {SCENARIOS.map((item) => {
+              {SCENARIOS.map((item, idx) => {
                 const isActive = item.id === active.id;
                 return (
-                  <button
+                  <SpotlightCard
                     key={item.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => handleSelect(item.id)}
-                    className={`press-tactile relative rounded-2xl border p-5 text-left transition-colors cursor-pointer ${
+                    className={`rounded-2xl border transition-colors ${
                       isActive
                         ? 'border-[var(--accent-border)] bg-[var(--bg-surface)]'
-                        : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]/70 hover:border-[var(--border-strong)]'
+                        : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]/75 hover:border-[var(--border-strong)]'
                     }`}
                   >
-                    {isActive && (
-                      <motion.span
-                        layoutId="playground-active-bar"
-                        transition={SPRING}
-                        className="absolute top-4 bottom-4 left-0 w-[3px] rounded-r-full bg-[var(--accent)]"
-                      />
-                    )}
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => handleSelect(item.id)}
+                      onKeyDown={(e) => handleKeyDown(e, idx)}
+                      className="press-tactile relative block w-full p-5 text-left cursor-pointer"
+                    >
+                      {isActive && (
+                        <motion.span
+                          layoutId="playground-active-bar"
+                          transition={SPRING}
+                          className="absolute top-4 bottom-4 left-0 w-[3px] rounded-r-full bg-[var(--accent)]"
+                        />
+                      )}
 
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono-code text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
-                        {item.tag}
-                      </span>
-                      <ScenarioIcon kind={item.icon} active={isActive} />
-                    </div>
-                    <div className="mt-2 text-base font-medium text-[var(--text-primary)]">
-                      {item.title}
-                    </div>
-                    <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
-                      {item.subtitle}
-                    </p>
-                  </button>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono-code text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                          {item.tag}
+                        </span>
+                        <ScenarioIcon kind={item.icon} active={isActive} />
+                      </div>
+                      <div className="mt-2 text-base font-medium text-[var(--text-primary)]">
+                        {item.title}
+                      </div>
+                      <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
+                        {item.subtitle}
+                      </p>
+                    </button>
+                  </SpotlightCard>
                 );
               })}
             </div>
@@ -198,7 +211,7 @@ export function BoundaryPlayground() {
                   </button>
                 </div>
 
-                <div className="min-h-[268px] p-5 font-mono-code text-[12px] leading-relaxed sm:p-6 sm:text-[12.5px]">
+                <div className="min-h-[262px] p-5 font-mono-code text-[12px] leading-relaxed sm:p-6 sm:text-[12.5px]">
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.div
                       key={`${active.id}-${runNonce}`}

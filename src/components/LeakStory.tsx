@@ -1,15 +1,25 @@
-import { useState } from 'react';
-import { MotionConfig, motion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
+import { MotionConfig, motion, useInView } from 'motion/react';
 import { AlertTriangle, RotateCcw, ShieldCheck } from 'lucide-react';
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
 export function LeakStory() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const inView = useInView(sectionRef, { once: true, amount: 0.25 });
   const [replayCount, setReplayCount] = useState(0);
+
+  useEffect(() => {
+    if (inView && replayCount === 0) {
+      setReplayCount(1);
+    }
+  }, [inView, replayCount]);
+
+  const shouldAnimate = replayCount > 0;
 
   return (
     <MotionConfig reducedMotion="user">
-      <section className="border-t border-[var(--border-hairline)] py-20 sm:py-28">
+      <section ref={sectionRef} className="border-t border-[var(--border-hairline)] py-20 sm:py-26">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
             <div className="max-w-2xl">
@@ -32,19 +42,16 @@ export function LeakStory() {
             </button>
           </div>
 
-          <div
-            key={replayCount}
-            className="mt-12 grid grid-cols-1 gap-5 lg:grid-cols-2"
-          >
+          <div key={replayCount} className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-2">
             {/* Left: Without dbvalet */}
             <motion.div
-              initial={replayCount > 0 ? { opacity: 0.75, y: 6 } : false}
+              initial={shouldAnimate ? { opacity: 0.78, y: 8 } : false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.28, ease: EASE_OUT }}
-              className="terminal-frame overflow-hidden rounded-2xl border-red-500/25"
+              className="terminal-frame overflow-hidden rounded-2xl"
               style={{
                 boxShadow:
-                  '0 24px 60px -28px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(248, 113, 113, 0.24)',
+                  '0 24px 60px -28px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(248, 113, 113, 0.26)',
               }}
             >
               <div className="flex items-center justify-between border-b border-white/10 bg-red-950/30 px-5 py-3.5">
@@ -66,9 +73,13 @@ export function LeakStory() {
                   </div>
 
                   <motion.div
-                    initial={replayCount > 0 ? { opacity: 0, y: 5 } : false}
+                    initial={shouldAnimate ? { opacity: 0, y: 5 } : false}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.26, delay: replayCount > 0 ? 0.12 : 0, ease: EASE_OUT }}
+                    transition={{
+                      duration: 0.26,
+                      delay: shouldAnimate ? 0.12 : 0,
+                      ease: EASE_OUT,
+                    }}
                     className="mt-3 break-all rounded-xl border border-red-500/30 bg-red-950/35 p-3.5 text-[12px] leading-relaxed"
                   >
                     <span className="text-zinc-400">DATABASE_URL=postgresql://</span>
@@ -87,11 +98,11 @@ export function LeakStory() {
                   ].map((item, idx) => (
                     <motion.div
                       key={item}
-                      initial={replayCount > 0 ? { opacity: 0, x: -6 } : false}
+                      initial={shouldAnimate ? { opacity: 0, x: -6 } : false}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{
                         duration: 0.22,
-                        delay: replayCount > 0 ? 0.2 + idx * 0.06 : 0,
+                        delay: shouldAnimate ? 0.2 + idx * 0.055 : 0,
                         ease: EASE_OUT,
                       }}
                       className="flex items-center gap-2.5 text-xs text-zinc-300"
@@ -106,13 +117,13 @@ export function LeakStory() {
 
             {/* Right: With dbvalet */}
             <motion.div
-              initial={replayCount > 0 ? { opacity: 0.75, y: 6 } : false}
+              initial={shouldAnimate ? { opacity: 0.78, y: 8 } : false}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.28, delay: replayCount > 0 ? 0.08 : 0, ease: EASE_OUT }}
+              transition={{ duration: 0.28, delay: shouldAnimate ? 0.08 : 0, ease: EASE_OUT }}
               className="terminal-frame overflow-hidden rounded-2xl"
               style={{
                 boxShadow:
-                  '0 24px 60px -28px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(16, 185, 129, 0.3)',
+                  '0 24px 60px -28px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(16, 185, 129, 0.32)',
               }}
             >
               <div className="flex items-center justify-between border-b border-white/10 bg-emerald-950/30 px-5 py-3.5">
@@ -134,12 +145,18 @@ export function LeakStory() {
                   </div>
 
                   <motion.div
-                    initial={replayCount > 0 ? { opacity: 0, y: 5 } : false}
+                    initial={shouldAnimate ? { opacity: 0, y: 5 } : false}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.26, delay: replayCount > 0 ? 0.18 : 0, ease: EASE_OUT }}
+                    transition={{
+                      duration: 0.26,
+                      delay: shouldAnimate ? 0.18 : 0,
+                      ease: EASE_OUT,
+                    }}
                     className="mt-3 break-all rounded-xl border border-emerald-500/30 bg-emerald-950/25 p-3.5 text-[12px] leading-relaxed"
                   >
-                    <span className="text-zinc-400">DATABASE_URL=postgresql://dbvalet_7k2m9x4p1q8n5r3v:</span>
+                    <span className="text-zinc-400">
+                      DATABASE_URL=postgresql://dbvalet_7k2m9x4p1q8n5r3v:
+                    </span>
                     <span className="rounded bg-emerald-500/20 px-1 py-0.5 font-semibold text-emerald-200">
                       vlt_run_9f3c4a2e
                     </span>
@@ -151,17 +168,17 @@ export function LeakStory() {
 
                 <div className="mt-5 space-y-2">
                   {[
-                    'Token only works on your machine on 127.0.0.1 for this run',
+                    'Token only works on 127.0.0.1 for this single run',
                     'Proxy closes and login is dropped the instant Claude exits',
                     'Real admin password never leaves your OS keychain',
                   ].map((item, idx) => (
                     <motion.div
                       key={item}
-                      initial={replayCount > 0 ? { opacity: 0, x: -6 } : false}
+                      initial={shouldAnimate ? { opacity: 0, x: -6 } : false}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{
                         duration: 0.22,
-                        delay: replayCount > 0 ? 0.26 + idx * 0.06 : 0,
+                        delay: shouldAnimate ? 0.26 + idx * 0.055 : 0,
                         ease: EASE_OUT,
                       }}
                       className="flex items-center gap-2.5 text-xs text-zinc-300"

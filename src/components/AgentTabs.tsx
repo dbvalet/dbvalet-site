@@ -1,6 +1,19 @@
 import { useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { Check, Copy } from 'lucide-react';
+import {
+  AwsIcon,
+  ClaudeIcon,
+  CodexIcon,
+  CursorIcon,
+  LocalhostIcon,
+  NeonIcon,
+  PostgresIcon,
+  PsqlIcon,
+  SupabaseIcon,
+  WriteRoleIcon,
+} from './EcosystemIcons';
+import { SpotlightCard } from './SpotlightCard';
 
 interface TomlLine {
   kind: 'section' | 'kv' | 'blank';
@@ -12,6 +25,7 @@ interface TomlLine {
 interface TabConfig {
   id: string;
   label: string;
+  icon: 'claude' | 'codex' | 'cursor' | 'psql' | 'writer';
   summary: string;
   command: string;
   toml: TomlLine[];
@@ -22,6 +36,7 @@ const TABS: TabConfig[] = [
   {
     id: 'claude',
     label: 'Claude Code',
+    icon: 'claude',
     summary:
       'Launch Claude Code with a read-only temporary login. Claude queries the schema through standard PG* environment variables.',
     command: 'dbvalet run -- claude',
@@ -42,6 +57,7 @@ const TABS: TabConfig[] = [
   {
     id: 'codex',
     label: 'Codex',
+    icon: 'codex',
     summary:
       'Wrap Codex CLI directly. If the agent prints its environment or logs a connection string, only the per-run token appears.',
     command: 'dbvalet run -- codex',
@@ -62,6 +78,7 @@ const TABS: TabConfig[] = [
   {
     id: 'cursor',
     label: 'Cursor',
+    icon: 'cursor',
     summary:
       'Start a Cursor agent task or terminal command inside dbvalet. Add --no-sql-log when you want SQL text kept off disk.',
     command: 'dbvalet run --no-sql-log -- cursor-agent',
@@ -82,6 +99,7 @@ const TABS: TabConfig[] = [
   {
     id: 'psql',
     label: 'psql & scripts',
+    icon: 'psql',
     summary:
       'Any tool that understands PostgreSQL environment variables works out of the box, including psql, scripts, and test runners.',
     command: "dbvalet run -- psql -c 'SELECT count(*) FROM orders'",
@@ -103,6 +121,7 @@ const TABS: TabConfig[] = [
   {
     id: 'writer',
     label: 'Scoped write role',
+    icon: 'writer',
     summary:
       'When an agent needs write access, grant a dedicated NOLOGIN group role only what it should touch and declare it in dbvalet.toml.',
     command: 'dbvalet run --role writer -- claude',
@@ -124,15 +143,47 @@ const TABS: TabConfig[] = [
 ];
 
 const PROVIDERS = [
-  { name: 'PostgreSQL 15-19', note: 'CI-tested against 15 through 19 (refuses EOL 14)' },
-  { name: 'Neon', note: 'Direct & -pooler endpoints (channel_binding=require)' },
-  { name: 'AWS RDS & Aurora', note: 'Pass ?sslrootcert=/path/to/global-bundle.pem' },
-  { name: 'Supabase (direct)', note: 'Direct host with ?sslrootcert=/path/to/prod-ca-2021.crt' },
-  { name: 'Local Postgres', note: 'Loopback only with --allow-plaintext' },
-];
+  { id: 'pg', name: 'PostgreSQL 15-19', note: 'CI-tested against 15-19 (refuses EOL 14)' },
+  { id: 'neon', name: 'Neon', note: 'Direct & -pooler (channel_binding=require)' },
+  { id: 'aws', name: 'AWS RDS & Aurora', note: '?sslrootcert=/path/to/global-bundle.pem' },
+  { id: 'supa', name: 'Supabase (direct)', note: 'Direct host + prod-ca-2021.crt' },
+  { id: 'local', name: 'Local Postgres', note: 'Loopback only with --allow-plaintext' },
+] as const;
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const SPRING = { type: 'spring' as const, stiffness: 680, damping: 44 };
+
+function AgentIcon({ kind }: { kind: TabConfig['icon'] }) {
+  const cls = 'h-3.5 w-3.5 shrink-0';
+  switch (kind) {
+    case 'claude':
+      return <ClaudeIcon className={cls} />;
+    case 'codex':
+      return <CodexIcon className={cls} />;
+    case 'cursor':
+      return <CursorIcon className={cls} />;
+    case 'psql':
+      return <PsqlIcon className={cls} />;
+    case 'writer':
+      return <WriteRoleIcon className={cls} />;
+  }
+}
+
+function ProviderIcon({ id }: { id: (typeof PROVIDERS)[number]['id'] }) {
+  const cls = 'h-4 w-4 shrink-0 text-[var(--text-secondary)]';
+  switch (id) {
+    case 'pg':
+      return <PostgresIcon className={cls} />;
+    case 'neon':
+      return <NeonIcon className={cls} />;
+    case 'aws':
+      return <AwsIcon className={cls} />;
+    case 'supa':
+      return <SupabaseIcon className={cls} />;
+    case 'local':
+      return <LocalhostIcon className={cls} />;
+  }
+}
 
 export function AgentTabs() {
   const [activeId, setActiveId] = useState(TABS[0].id);
@@ -153,10 +204,10 @@ export function AgentTabs() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <section id="agents" className="border-t border-[var(--border-hairline)] py-20 sm:py-28">
+      <section id="agents" className="border-t border-[var(--border-hairline)] py-20 sm:py-26">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
-            <p className="eyebrow">04 / Works with any command</p>
+            <p className="eyebrow">04 / Works with your stack</p>
             <h2 className="display-section mt-3 text-3xl font-medium tracking-tight text-[var(--text-primary)] sm:text-4xl">
               Wrap your agent with one flag.{' '}
               <span className="text-[var(--text-muted)]">
@@ -165,7 +216,7 @@ export function AgentTabs() {
             </h2>
           </div>
 
-          {/* Tab selector */}
+          {/* Tab selector with monochrome brand marks */}
           <div
             role="tablist"
             aria-label="Agent examples"
@@ -183,7 +234,7 @@ export function AgentTabs() {
                     setActiveId(tab.id);
                     setCopied(false);
                   }}
-                  className={`press-tactile relative rounded-lg px-3.5 py-2 text-[13px] font-medium transition-colors cursor-pointer ${
+                  className={`press-tactile relative inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-[13px] font-medium transition-colors cursor-pointer ${
                     isSelected
                       ? 'text-[var(--cta-text)]'
                       : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
@@ -196,7 +247,10 @@ export function AgentTabs() {
                       className="absolute inset-0 rounded-lg bg-[var(--cta-bg)]"
                     />
                   )}
-                  <span className="relative z-10">{tab.label}</span>
+                  <span className="relative z-10 inline-flex items-center gap-2">
+                    <AgentIcon kind={tab.icon} />
+                    <span>{tab.label}</span>
+                  </span>
                 </button>
               );
             })}
@@ -256,7 +310,7 @@ export function AgentTabs() {
               </div>
 
               {/* Right: Syntax-highlighted dbvalet.toml */}
-              <div className="surface-panel specular-top flex flex-col justify-between rounded-2xl p-5 sm:p-6 lg:col-span-5">
+              <SpotlightCard className="surface-panel specular-top flex flex-col justify-between rounded-2xl p-5 sm:p-6 lg:col-span-5">
                 <div>
                   <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
                     <span className="font-mono-code text-xs font-medium text-[var(--text-primary)]">
@@ -290,24 +344,27 @@ export function AgentTabs() {
                 <p className="mt-5 border-t border-[var(--border-hairline)] pt-4 text-xs leading-relaxed text-[var(--text-muted)]">
                   Contains only role names, group memberships, and TTL caps. Connection strings and passwords live exclusively in your OS keychain.
                 </p>
-              </div>
+              </SpotlightCard>
             </motion.div>
           </AnimatePresence>
 
-          {/* Compatibility matrix */}
-          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {/* Compatibility matrix with monochrome SVG icons */}
+          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {PROVIDERS.map((provider) => (
-              <div key={provider.name} className="surface-panel rounded-xl p-4">
+              <SpotlightCard
+                key={provider.name}
+                className="surface-panel rounded-xl p-4"
+              >
                 <div className="flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+                  <ProviderIcon id={provider.id} />
                   <h3 className="text-[13px] font-medium text-[var(--text-primary)]">
                     {provider.name}
                   </h3>
                 </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
+                <p className="mt-2 font-mono-code text-[11px] leading-relaxed text-[var(--text-muted)]">
                   {provider.note}
                 </p>
-              </div>
+              </SpotlightCard>
             ))}
           </div>
         </div>

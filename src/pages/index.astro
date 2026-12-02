@@ -7,9 +7,11 @@ import { LeakStory } from '../components/LeakStory';
 import { BoundaryPlayground } from '../components/BoundaryPlayground';
 import { ArchitectureRail } from '../components/ArchitectureRail';
 import { AgentTabs } from '../components/AgentTabs';
-import SecuritySection from '../components/SecuritySection.astro';
+import { SecurityBento } from '../components/SecurityBento';
 import { QuickstartSection } from '../components/QuickstartSection';
 import Footer from '../components/Footer.astro';
+
+const pgVersions = ['15', '16', '17', '18', '19'];
 ---
 
 <Layout>
@@ -17,7 +19,7 @@ import Footer from '../components/Footer.astro';
 
   <main>
     {/* Hero with subtle Linear/Raycast radial stage light + masked grid */}
-    <section class="hero-atmosphere relative overflow-x-clip pt-14 pb-20 sm:pt-22 sm:pb-28">
+    <section class="hero-atmosphere relative overflow-x-clip pt-14 pb-16 sm:pt-22 sm:pb-20">
       <div
         aria-hidden="true"
         class="hero-grid-mask pointer-events-none absolute inset-0"
@@ -60,41 +62,53 @@ import Footer from '../components/Footer.astro';
               Read the docs on GitHub
             </a>
           </div>
-
-          <div class="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 font-mono-code text-xs text-[var(--text-muted)]">
-            <span>macOS &amp; Linux</span>
-            <span aria-hidden="true">·</span>
-            <span>TLS verify-full</span>
-            <span aria-hidden="true">·</span>
-            <span>Postgres grants enforce access</span>
-            <span aria-hidden="true">·</span>
-            <span>Zero telemetry</span>
-          </div>
         </div>
 
         {/* Living terminal + Valet Keycard product stage */}
         <div class="mt-12 sm:mt-16">
           <HeroTerminalDemo client:load />
         </div>
+
+        {/* Quiet verified engineering proof strip (zero fabricated claims) */}
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/75 px-5 py-3.5 font-mono-code text-xs text-[var(--text-muted)]">
+          <div class="flex items-center gap-2">
+            <span>CI-verified PostgreSQL</span>
+            <span class="inline-flex items-center gap-1">
+              {pgVersions.map((ver) => (
+                <span class="rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-1.5 py-0.5 text-[11px] text-[var(--text-primary)]">
+                  {ver}
+                </span>
+              ))}
+            </span>
+          </div>
+          <span class="hidden sm:inline text-[var(--border-strong)]" aria-hidden="true">|</span>
+          <span>macOS &amp; Linux</span>
+          <span class="hidden sm:inline text-[var(--border-strong)]" aria-hidden="true">|</span>
+          <span>SLSA attested releases</span>
+          <span class="hidden sm:inline text-[var(--border-strong)]" aria-hidden="true">|</span>
+          <span>0 unsafe lines</span>
+          <span class="hidden sm:inline text-[var(--border-strong)]" aria-hidden="true">|</span>
+          <span>Zero telemetry</span>
+        </div>
       </div>
     </section>
 
-    {/* Act 1: Feel the problem first — Before vs. After transcript leak */}
+    {/* Act 1: Auto-playing Before vs. After transcript leak */}
     <LeakStory client:visible />
 
-    {/* Act 2: Interactive failure playground — try to break it */}
+    {/* Act 2: Interactive 3-mishap playground (zero overlap with Act 1) */}
     <BoundaryPlayground client:visible />
 
     {/* Act 3: Animated signal-flow architecture */}
     <ArchitectureRail client:visible />
 
-    {/* Act 4: Works with any command + provider matrix */}
+    {/* Act 4: Works with your stack + monochrome ecosystem marks */}
     <AgentTabs client:visible />
 
-    {/* Act 5: Clear guarantees & honest threat model */}
-    <SecuritySection />
+    {/* Act 5: Interactive policy & crash-sweep labs + concise threat model */}
+    <SecurityBento client:visible />
 
-    {/* Act 6: 4-command quickstart + replayable doctor waterfall */}
+    {/* Act 6: Compact sticky-console quickstart with auto-cascading doctor */}
     <QuickstartSection client:visible />
   </main>
 

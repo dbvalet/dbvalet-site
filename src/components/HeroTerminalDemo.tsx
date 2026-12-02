@@ -1,5 +1,12 @@
-import { useEffect, useState } from 'react';
-import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
+import {
+  AnimatePresence,
+  MotionConfig,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from 'motion/react';
 import {
   Check,
   Clock,
@@ -158,10 +165,29 @@ function formatCountdown(seconds: number): string {
 }
 
 export function HeroTerminalDemo() {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const reducedMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: stageRef,
+    offset: ['start end', 'center center'],
+  });
+  const stageY = useTransform(scrollYProgress, [0, 1], [14, 0]);
+  const stageScale = useTransform(scrollYProgress, [0, 1], [0.985, 1]);
+
   const [activeIndex, setActiveIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [hasInteracted, setHasInteracted] = useState(false);
   const [ttlSeconds, setTtlSeconds] = useState(899);
+
+  const handleTabKeyDown = (event: React.KeyboardEvent, idx: number) => {
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      selectBeat((idx + 1) % BEATS.length);
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      selectBeat((idx - 1 + BEATS.length) % BEATS.length);
+    }
+  };
 
   useEffect(() => {
     if (
@@ -205,7 +231,11 @@ export function HeroTerminalDemo() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="terminal-frame overflow-hidden rounded-2xl">
+      <motion.div
+        ref={stageRef}
+        style={reducedMotion ? undefined : { y: stageY, scale: stageScale }}
+        className="terminal-frame overflow-hidden rounded-2xl"
+      >
         {/* Top bar */}
         <div
           className="relative flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-3"
@@ -235,6 +265,7 @@ export function HeroTerminalDemo() {
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => selectBeat(idx)}
+                    onKeyDown={(e) => handleTabKeyDown(e, idx)}
                     className={`press-tactile relative rounded-md px-2.5 py-1 font-mono-code text-[11px] transition-colors cursor-pointer ${
                       isActive ? 'text-white' : 'text-zinc-400 hover:text-zinc-200'
                     }`}
@@ -482,7 +513,7 @@ export function HeroTerminalDemo() {
             </div>
           </div>
         </div>
-      </div>
+      </motion.div>
     </MotionConfig>
   );
 }
