@@ -177,7 +177,7 @@ function ProviderIcon({ id }: { id: (typeof PROVIDERS)[number]['id'] }) {
     case 'neon':
       return <NeonIcon className={cls} />;
     case 'aws':
-      return <AwsIcon className={cls} />;
+      return <AwsIcon className="h-4 w-6 shrink-0 text-[var(--text-secondary)]" />;
     case 'supa':
       return <SupabaseIcon className={cls} />;
     case 'local':
