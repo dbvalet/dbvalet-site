@@ -134,7 +134,7 @@ export function ArchitectureRail() {
                     AI agent or CLI
                   </h3>
                   <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
-                    Claude Code, Codex, Cursor, or psql. Sees only a per-run token on loopback.
+                    Claude Code, Codex, Grok Build, or psql. Sees only a per-run token on loopback.
                   </p>
                 </div>
                 <div className="mt-4 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 font-mono-code text-[11px] text-[var(--text-secondary)]">

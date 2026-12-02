@@ -50,7 +50,7 @@ const STEPS: Step[] = [
     num: '03',
     title: 'Commit dbvalet.toml, run, and inspect logs',
     description:
-      'Wrap Claude Code, Codex, Cursor, or psql. Review past runs anytime with dbvalet log or sweep leftovers with dbvalet gc.',
+      'Wrap Claude Code, Codex, Grok Build, or psql. Review past runs anytime with dbvalet log or sweep leftovers with dbvalet gc.',
     command: 'dbvalet run -- claude',
     output: [
       '$ dbvalet log',
@@ -109,7 +109,7 @@ export function QuickstartSection() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-2xl">
-              <p className="eyebrow">06 / Quickstart</p>
+              <p className="eyebrow">07 / Quickstart</p>
               <h2 className="display-section mt-3 text-3xl font-medium tracking-tight text-[var(--text-primary)] sm:text-4xl">
                 Three steps after install.{' '}
                 <span className="text-[var(--text-muted)]">

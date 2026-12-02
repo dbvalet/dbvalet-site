@@ -5,7 +5,7 @@ import {
   AwsIcon,
   ClaudeIcon,
   CodexIcon,
-  CursorIcon,
+  GrokBuildIcon,
   LocalhostIcon,
   NeonIcon,
   PostgresIcon,
@@ -25,7 +25,7 @@ interface TomlLine {
 interface TabConfig {
   id: string;
   label: string;
-  icon: 'claude' | 'codex' | 'cursor' | 'psql' | 'writer';
+  icon: 'claude' | 'codex' | 'grok' | 'psql' | 'writer';
   summary: string;
   command: string;
   toml: TomlLine[];
@@ -76,12 +76,12 @@ const TABS: TabConfig[] = [
     ],
   },
   {
-    id: 'cursor',
-    label: 'Cursor',
-    icon: 'cursor',
+    id: 'grok-build',
+    label: 'Grok Build',
+    icon: 'grok',
     summary:
-      'Start a Cursor agent task or terminal command inside dbvalet. Add --no-sql-log when you want SQL text kept off disk.',
-    command: 'dbvalet run --no-sql-log -- cursor-agent',
+      'Start a Grok Build agent session or TUI task inside dbvalet. Add --no-sql-log when you want SQL text kept off disk.',
+    command: 'dbvalet run --no-sql-log -- grok-build',
     toml: [
       { kind: 'section', section: '[databases.app]' },
       { kind: 'kv', key: 'max_ttl_minutes', value: '240' },
@@ -90,7 +90,7 @@ const TABS: TabConfig[] = [
       { kind: 'kv', key: 'reader', value: '{ member_of = "dbvalet_reader", read_only = true }' },
     ],
     output: [
-      '$ dbvalet run --no-sql-log -- cursor-agent',
+      '$ dbvalet run --no-sql-log -- grok-build',
       'sql_log: disabled (statement text and command arguments stay off disk)',
       'temporary login expires 15m ahead, capped at 240m max_ttl',
       'returns the child command exit code when finished',
@@ -160,8 +160,8 @@ function AgentIcon({ kind }: { kind: TabConfig['icon'] }) {
       return <ClaudeIcon className={cls} />;
     case 'codex':
       return <CodexIcon className={cls} />;
-    case 'cursor':
-      return <CursorIcon className={cls} />;
+    case 'grok':
+      return <GrokBuildIcon className={cls} />;
     case 'psql':
       return <PsqlIcon className={cls} />;
     case 'writer':
@@ -207,7 +207,7 @@ export function AgentTabs() {
       <section id="agents" className="border-t border-[var(--border-hairline)] py-20 sm:py-26">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
-            <p className="eyebrow">04 / Works with your stack</p>
+            <p className="eyebrow">05 / Works with your stack</p>
             <h2 className="display-section mt-3 text-3xl font-medium tracking-tight text-[var(--text-primary)] sm:text-4xl">
               Wrap your agent with one flag.{' '}
               <span className="text-[var(--text-muted)]">
@@ -331,7 +331,7 @@ export function AgentTabs() {
                         );
                       }
                       return (
-                        <div key={idx} className="whitespace-pre text-[var(--text-secondary)]">
+                        <div key={idx} className="whitespace-pre-wrap break-words text-[var(--text-secondary)]">
                           <span className="text-[var(--text-primary)]">{row.key}</span>
                           <span className="text-[var(--text-muted)]"> = </span>
                           <span>{row.value}</span>

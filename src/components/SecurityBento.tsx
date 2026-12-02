@@ -92,7 +92,7 @@ export function SecurityBento() {
       <section id="security" className="border-t border-[var(--border-hairline)] py-20 sm:py-26">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
-            <p className="eyebrow">05 / Promises &amp; interactive labs</p>
+            <p className="eyebrow">06 / Promises &amp; interactive labs</p>
             <h2 className="display-section mt-3 text-3xl font-medium tracking-tight text-[var(--text-primary)] sm:text-4xl">
               Clear guarantees, honest boundaries.{' '}
               <span className="text-[var(--text-muted)]">
