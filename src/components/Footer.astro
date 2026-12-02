@@ -1,0 +1,86 @@
+---
+import { InstallPill } from './InstallPill';
+---
+
+<footer class="border-t border-[var(--border-hairline)] py-16 sm:py-20">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    {/* Quiet closing band */}
+    <div class="surface-panel flex flex-col items-start justify-between gap-6 rounded-2xl p-6 lg:flex-row lg:items-center lg:p-8">
+      <div class="max-w-lg">
+        <p class="eyebrow">Ready to try v0.1.0</p>
+        <h2 class="display-section mt-2 text-2xl font-medium text-[var(--text-primary)] sm:text-3xl">
+          Keep your database password in the keychain.
+        </h2>
+        <p class="mt-2 text-sm text-[var(--text-muted)]">
+          Open-source Rust CLI for macOS and Linux. Verified against PostgreSQL 15 through 19.
+        </p>
+      </div>
+
+      <div class="flex max-w-full flex-wrap items-center gap-3 lg:shrink-0">
+        <InstallPill client:visible compact />
+        <a
+          href="https://github.com/dbvalet/dbvalet"
+          target="_blank"
+          rel="noreferrer"
+          class="press-tactile inline-flex h-9 shrink-0 items-center justify-center rounded-full bg-[var(--cta-bg)] px-4 text-xs font-medium text-[var(--cta-text)] hover:bg-[var(--cta-bg-hover)]"
+        >
+          View on GitHub
+        </a>
+      </div>
+    </div>
+
+    {/* Bottom meta links */}
+    <div class="mt-10 flex flex-col items-start justify-between gap-4 border-t border-[var(--border-hairline)] pt-6 text-xs text-[var(--text-muted)] sm:flex-row sm:items-center">
+      <div class="flex items-center gap-2 font-mono-code">
+        <span class="font-medium text-[var(--text-primary)]">dbvalet</span>
+        <span>·</span>
+        <span>Apache-2.0</span>
+        <span>·</span>
+        <span>v0.1.0</span>
+      </div>
+
+      <nav aria-label="Footer" class="flex flex-wrap items-center gap-5">
+        <a
+          href="https://github.com/dbvalet/dbvalet"
+          target="_blank"
+          rel="noreferrer"
+          class="transition-colors hover:text-[var(--text-primary)]"
+        >
+          GitHub
+        </a>
+        <a
+          href="https://github.com/dbvalet/dbvalet/releases/tag/v0.1.0"
+          target="_blank"
+          rel="noreferrer"
+          class="transition-colors hover:text-[var(--text-primary)]"
+        >
+          Releases
+        </a>
+        <a
+          href="https://github.com/dbvalet/homebrew-tap"
+          target="_blank"
+          rel="noreferrer"
+          class="transition-colors hover:text-[var(--text-primary)]"
+        >
+          Homebrew Tap
+        </a>
+        <a
+          href="https://github.com/dbvalet/dbvalet/blob/main/SECURITY.md"
+          target="_blank"
+          rel="noreferrer"
+          class="transition-colors hover:text-[var(--text-primary)]"
+        >
+          SECURITY.md
+        </a>
+        <a
+          href="https://github.com/dbvalet/dbvalet/blob/main/LICENSE"
+          target="_blank"
+          rel="noreferrer"
+          class="transition-colors hover:text-[var(--text-primary)]"
+        >
+          License
+        </a>
+      </nav>
+    </div>
+  </div>
+</footer>

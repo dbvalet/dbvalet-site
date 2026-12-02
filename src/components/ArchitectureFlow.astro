@@ -1,0 +1,156 @@
+---
+const lifecycleFacts = [
+  {
+    code: '15m TTL',
+    title: 'Rolling password expiration',
+    body: 'Every temporary login expires 15 minutes ahead and rolls forward every 5 minutes, capped by max_ttl_minutes (8 hours by default). If dbvalet is killed, the password stops working on its own.',
+  },
+  {
+    code: 'SIGNAL SAFE',
+    title: 'Clean teardown on exit or interrupt',
+    body: 'Ctrl-C, SIGTERM, and SIGHUP forward cleanly to the child. Once the agent exits (or after a 5-second grace window), dbvalet stops the proxy, ends active sessions, and drops the login.',
+  },
+  {
+    code: 'dbvalet gc',
+    title: 'Crash sweep via local ledger',
+    body: 'If your machine restarts or dbvalet receives SIGKILL, the local flock ledger tracks the leftover login. Running dbvalet gc or your next dbvalet run drops it automatically.',
+  },
+];
+---
+
+<section id="how-it-works" class="border-t border-[var(--border-hairline)] py-20 sm:py-28">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-2xl">
+      <p class="eyebrow">01 / How a run works</p>
+      <h2 class="display-section mt-3 text-3xl font-medium tracking-tight text-[var(--text-primary)] sm:text-4xl">
+        One temporary login per run.{' '}
+        <span class="text-[var(--text-muted)]">
+          The proxy sits on loopback so the real credential stays out of the agent environment.
+        </span>
+      </h2>
+    </div>
+
+    {/* Hairline-ruled 3-node architecture diagram */}
+    <div class="surface-panel subtle-dot-grid mt-12 rounded-2xl p-6 sm:p-8">
+      <div class="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-11 lg:gap-0">
+        {/* Node 1: Agent */}
+        <div class="flex flex-col justify-between rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-5 lg:col-span-3">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="font-mono-code text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                Child process
+              </span>
+              <span class="rounded-full bg-[var(--bg-surface-2)] px-2 py-0.5 font-mono-code text-[10px] text-[var(--text-muted)]">
+                untrusted env
+              </span>
+            </div>
+            <h3 class="mt-3 text-base font-medium text-[var(--text-primary)]">
+              AI agent or CLI
+            </h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
+              Claude Code, Codex, Cursor, psql, or any script. Inherits stripped PG* vars and a per-run token only.
+            </p>
+          </div>
+          <div class="mt-4 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 font-mono-code text-[11px] text-[var(--text-secondary)]">
+            PGHOST=127.0.0.1
+            <br />
+            PGPASSWORD=&lt;run-token&gt;
+          </div>
+        </div>
+
+        {/* Connector 1 -> 2 */}
+        <div class="flex items-center justify-center py-1 lg:col-span-1 lg:px-2">
+          <div class="flex flex-col items-center gap-1 text-center">
+            <span class="font-mono-code text-[10px] text-[var(--text-muted)]">token</span>
+            <div class="h-6 w-px bg-[var(--border-strong)] lg:h-px lg:w-full" />
+            <span class="font-mono-code text-[10px] text-[var(--accent)]">127.0.0.1</span>
+          </div>
+        </div>
+
+        {/* Node 2: dbvalet proxy + keychain */}
+        <div class="flex flex-col justify-between rounded-xl border border-[var(--accent-border)] bg-[var(--bg-canvas)] p-5 lg:col-span-3">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="font-mono-code text-[11px] uppercase tracking-wider text-[var(--accent)]">
+                dbvalet process
+              </span>
+              <span class="inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft)] px-2 py-0.5 font-mono-code text-[10px] text-[var(--accent-bright)]">
+                <span class="h-1.5 w-1.5 rounded-full bg-[var(--accent)]"></span>
+                local proxy
+              </span>
+            </div>
+            <h3 class="mt-3 text-base font-medium text-[var(--text-primary)]">
+              Proxy + OS Keychain
+            </h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
+              Reads the admin login from macOS Keychain or Linux Secret Service, mints the temporary role, proxies SQL, and logs statements locally.
+            </p>
+          </div>
+          <div class="mt-4 space-y-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 font-mono-code text-[11px] text-[var(--text-secondary)]">
+            <div class="flex items-center justify-between">
+              <span class="text-[var(--text-muted)]">admin</span>
+              <span>OS Keychain</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-[var(--text-muted)]">sql log</span>
+              <span>[REDACTED] secrets</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Connector 2 -> 3 */}
+        <div class="flex items-center justify-center py-1 lg:col-span-1 lg:px-2">
+          <div class="flex flex-col items-center gap-1 text-center">
+            <span class="font-mono-code text-[10px] text-[var(--text-muted)]">TLS</span>
+            <div class="h-6 w-px bg-[var(--border-strong)] lg:h-px lg:w-full" />
+            <span class="font-mono-code text-[10px] text-[var(--accent)]">verify-full</span>
+          </div>
+        </div>
+
+        {/* Node 3: PostgreSQL */}
+        <div class="flex flex-col justify-between rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-5 lg:col-span-3">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="font-mono-code text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                Upstream database
+              </span>
+              <span class="rounded-full bg-[var(--bg-surface-2)] px-2 py-0.5 font-mono-code text-[10px] text-[var(--text-muted)]">
+                PG 15-19
+              </span>
+            </div>
+            <h3 class="mt-3 text-base font-medium text-[var(--text-primary)]">
+              PostgreSQL
+            </h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
+              Enforces permissions via the group role (dbvalet_reader by default). On exit, active sessions end and the login is dropped.
+            </p>
+          </div>
+          <div class="mt-4 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 font-mono-code text-[11px] text-[var(--text-secondary)]">
+            CREATE ROLE dbvalet_...
+            <br />
+            DROP ROLE dbvalet_...
+          </div>
+        </div>
+      </div>
+
+      {/* Boundary note bar */}
+      <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-4 font-mono-code text-xs text-[var(--text-muted)]">
+        <span>Admin password path: Keychain -&gt; dbvalet -&gt; PostgreSQL DDL only.</span>
+        <span>Plaintext allowed only on localhost with --allow-plaintext.</span>
+      </div>
+    </div>
+
+    {/* 3 concise lifecycle guarantees */}
+    <div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+      {lifecycleFacts.map((fact) => (
+        <div class="surface-panel rounded-xl p-5">
+          <span class="font-mono-code text-[11px] uppercase tracking-[0.08em] text-[var(--accent)]">
+            {fact.code}
+          </span>
+          <h3 class="mt-2.5 text-base font-medium text-[var(--text-primary)]">{fact.title}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">{fact.body}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

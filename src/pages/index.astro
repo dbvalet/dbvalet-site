@@ -1,0 +1,79 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import { InstallPill } from '../components/InstallPill';
+import { HeroTerminalDemo } from '../components/HeroTerminalDemo';
+import ArchitectureFlow from '../components/ArchitectureFlow.astro';
+import { AgentTabs } from '../components/AgentTabs';
+import SecuritySection from '../components/SecuritySection.astro';
+import { QuickstartSection } from '../components/QuickstartSection';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout>
+  <Header />
+
+  <main>
+    {/* Hero */}
+    <section class="relative overflow-x-clip pt-14 pb-20 sm:pt-20 sm:pb-24">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl">
+          <a
+            href="https://github.com/dbvalet/dbvalet/releases/tag/v0.1.0"
+            target="_blank"
+            rel="noreferrer"
+            class="press-tactile inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1 font-mono-code text-xs text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+          >
+            <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+            <span>
+              v0.1.0 released · PostgreSQL 15-19 · <span class="whitespace-nowrap">Apache-2.0</span>
+            </span>
+          </a>
+
+          <h1 class="display-hero mt-6 text-4xl font-medium tracking-tight text-[var(--text-primary)] sm:text-5xl lg:text-[60px]">
+            A valet key for your PostgreSQL database.
+          </h1>
+
+          <p class="mt-5 max-w-2xl text-base leading-relaxed text-[var(--text-muted)] sm:text-lg">
+            Give Claude Code, Codex, Cursor, or any CLI command a temporary Postgres login behind a local proxy. Your admin password stays in the OS keychain, queries log locally with redaction, and the login is dropped when the command exits.
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <InstallPill client:load />
+
+            <a
+              href="https://github.com/dbvalet/dbvalet"
+              target="_blank"
+              rel="noreferrer"
+              class="press-tactile inline-flex h-11 items-center justify-center rounded-full bg-[var(--cta-bg)] px-5 text-sm font-medium text-[var(--cta-text)] hover:bg-[var(--cta-bg-hover)]"
+            >
+              Read the docs on GitHub
+            </a>
+          </div>
+
+          <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1.5 font-mono-code text-xs text-[var(--text-muted)]">
+            <span>macOS &amp; Linux</span>
+            <span aria-hidden="true">·</span>
+            <span>TLS verify-full</span>
+            <span aria-hidden="true">·</span>
+            <span>Postgres grants enforce access</span>
+            <span aria-hidden="true">·</span>
+            <span>Zero telemetry</span>
+          </div>
+        </div>
+
+        {/* Scripted interactive terminal + boundary telemetry demo */}
+        <div class="mt-12 sm:mt-14">
+          <HeroTerminalDemo client:load />
+        </div>
+      </div>
+    </section>
+
+    <ArchitectureFlow />
+    <AgentTabs client:visible />
+    <SecuritySection />
+    <QuickstartSection client:visible />
+  </main>
+
+  <Footer />
+</Layout>
