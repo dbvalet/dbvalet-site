@@ -101,6 +101,12 @@ body {
   outline-offset: 3px;
 }
 
+/* on the dark terminals the ring flips to the terminal's text colour (unlayered, like the base ring) */
+.btn-term:focus-visible,
+.term :focus-visible {
+  outline-color: var(--term-text);
+}
+
 /* the selected Quickstart step is ink-filled, so its ring sits inside, in paper */
 .qs-step[aria-selected="true"]:focus-visible {
   outline-color: var(--paper);
@@ -156,6 +162,11 @@ a {
     font-size: clamp(2.25rem, 4.6vw, 4.25rem);
     /* room for the comma's descender after "PostgreSQL" */
     line-height: 1.08;
+  }
+
+  /* In the 40% plate column the H1 would set in five lines and push the ticket below a laptop's first screen */
+  @media (min-width: 1280px) {
+    .h-hero { font-size: clamp(2.25rem, 3.9vw, 3.75rem); }
   }
 
   .h-plate {
@@ -308,11 +319,6 @@ a {
     background: var(--term-warn);
     border-color: var(--term-warn);
     color: var(--term-bg);
-  }
-
-  .btn-term:focus-visible,
-  .term :focus-visible {
-    outline-color: var(--term-text);
   }
 
   .link {

@@ -212,9 +212,7 @@ export function HeroTerminalDemo() {
     setPlaying(!playing);
   };
   const transportLabel = isReduced
-    ? !live
-      ? 'Step through'
-      : step === 4
+    ? step === 4
       ? 'Start over'
       : 'Next step'
     : done
@@ -312,7 +310,7 @@ export function HeroTerminalDemo() {
           </div>
         </div>
         <figcaption className="mt-6 text-[0.8125rem] leading-snug text-[var(--muted)]">
-          <span className="code-caps">Fig. 1b · </span>The cut copy: a temporary login that stops working at exit, or after 8 hours by default. Its password is renewed 15 minutes at a time.
+          <span className="code-caps">Fig. 1b · </span>The cut copy: a temporary login that stops working at exit, or after 8 hours by default. Its password is kept valid 15 minutes ahead and moved forward every 5 minutes.
         </figcaption>
       </figure>
 

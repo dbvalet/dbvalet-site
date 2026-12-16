@@ -6,6 +6,7 @@ const links = [
   { href: '#playground', label: 'Break-ins' },
   { href: '#quickstart', label: 'Quickstart' },
   { href: '#how-it-works', label: 'How it works' },
+  { href: '#works-with', label: 'Works with' },
   { href: '#limits', label: 'Limits' },
   { href: '#faq', label: 'FAQ' },
 ];
@@ -35,9 +36,9 @@ const mobileLinks = [{ href: '#install', label: 'Install' }, ...links];
       </a>
     </div>
 
-    <nav aria-label="Primary" class="hidden items-center gap-6 lg:flex">
+    <nav aria-label="Primary" class="hidden items-center gap-4 lg:flex xl:gap-6">
       {links.map((l) => (
-        <a href={l.href} class="link nav-link py-2.5 text-[0.9375rem] text-[var(--ink-2)] no-underline">
+        <a href={l.href} class="link nav-link py-2.5 text-[0.9375rem] whitespace-nowrap text-[var(--ink-2)] no-underline">
           {l.label}
         </a>
       ))}
