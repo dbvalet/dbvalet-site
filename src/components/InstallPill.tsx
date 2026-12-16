@@ -62,8 +62,8 @@ export function InstallPill() {
         </div>
         <span className="code-caps pb-1.5 !text-[0.75rem] text-[var(--muted)]">
           {/* narrow phones: two stacked lines, no dangling separator */}
-          macOS &amp; Linux<span className="hidden min-[400px]:inline"> · </span>
-          <span className="block min-[400px]:inline">PostgreSQL 15+</span>
+          macOS &amp; Linux<span className="hidden @min-[23.5rem]:inline"> · </span>
+          <span className="block @min-[23.5rem]:inline">PostgreSQL 15+</span>
         </span>
       </div>
       <div className="ticket">
@@ -103,7 +103,7 @@ export function InstallPill() {
           className="ticket-copy js-only"
           data-state={state}
           onClick={() => copy(active.command, commandRef.current)}
-          aria-label={state === 'copied' ? 'Copied install command' : `Copy ${active.command}`}
+          aria-label={state === 'copied' ? 'Copied install command' : state === 'manual' ? `${manualLabel} to copy` : `Copy ${active.command}`}
         >
           {state === 'copied' ? 'Copied' : state === 'manual' ? manualLabel : 'Copy'}
         </button>

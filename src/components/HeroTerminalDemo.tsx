@@ -109,10 +109,13 @@ export function HeroTerminalDemo() {
   const [paused, setPaused] = useState(false);
   const [runId, setRunId] = useState(0);
   const [isReduced, setIsReduced] = useState(false);
+  // First automatic start: step 1 is already on screen, so it is not inked in again (see global.css)
+  const [quiet, setQuiet] = useState(false);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const reduced = useRef(true);
 
-  const start = () => {
+  const start = (first = false) => {
+    setQuiet(first);
     setRunId((r) => r + 1);
     setStep(1);
     setLive(true);
@@ -135,14 +138,14 @@ export function HeroTerminalDemo() {
           (entries) => {
             if (entries.some((e) => e.isIntersecting)) {
               io?.disconnect();
-              start();
+              start(true);
             }
           },
           { threshold: 0.4 },
         );
         io.observe(term);
       } else {
-        start();
+        start(true);
       }
     }
     const onChange = (e: MediaQueryListEvent) => {
@@ -220,6 +223,7 @@ export function HeroTerminalDemo() {
     'data-live': live ? '' : undefined,
     'data-paused': paused ? '' : undefined,
     'data-mounted': mounted ? '' : undefined,
+    'data-quiet': quiet ? '' : undefined,
   };
   // Ink-in order within a step: 50ms apart.
   const at = (i: number) => ({ '--i': i }) as React.CSSProperties;
@@ -304,7 +308,7 @@ export function HeroTerminalDemo() {
           </div>
         </div>
         <figcaption className="mt-6 text-[0.8125rem] leading-snug text-[var(--muted)]">
-          <span className="code-caps">Fig. 1b · </span>The cut copy: a temporary login that stops working at exit, or after 8 hours by default
+          <span className="code-caps">Fig. 1b · </span>The cut copy: a temporary login that stops working at exit, or after 8 hours by default. Its password is renewed 15 minutes at a time.
         </figcaption>
       </figure>
 

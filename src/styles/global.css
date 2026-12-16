@@ -109,15 +109,24 @@ body {
 
 /* Hero before hydration: the server renders the finished run (no JS, reduced motion).
    Animated visitors see step 1 instead, where the run starts, so it never visibly resets.
-   Unlayered so it beats Tailwind's .invisible. data-s = the step an element belongs to. */
+   Unlayered so it beats Tailwind's .invisible. data-s = the step an element belongs to.
+   If the island never mounts (scripts blocked or failed), the finished run comes back after 6s. */
 @media (prefers-reduced-motion: no-preference) {
-  html.js :is(.hero-tag, .hero-term):not([data-mounted]) :is(.term-bar, [data-s]:not([data-s="1"])) {
+  html.js :is(.hero-tag, .hero-term):not([data-mounted]) :is(.term-bar, [data-s]:not([data-s="1"]):not(.invisible)) {
     visibility: hidden;
+    animation: hero-unmounted-show 0s 6s forwards;
   }
-  html.js :is(.hero-tag, .hero-term):not([data-mounted]) [data-s="1"] {
+  html.js :is(.hero-tag, .hero-term):not([data-mounted]) [data-s="1"].invisible {
     visibility: visible;
+    animation: hero-unmounted-hide 0s 6s forwards;
+  }
+  /* The first automatic start: what step 1 already painted stays put; steps 2-4 and the stamp still ink in */
+  .bench[data-quiet] :is(.notch, dd.fill-in, .door.fill-in, [data-s="1"].fill-in) {
+    animation: none;
   }
 }
+@keyframes hero-unmounted-show { to { visibility: visible; } }
+@keyframes hero-unmounted-hide { to { visibility: hidden; } }
 
 a {
   text-underline-offset: 0.2em;
@@ -800,7 +809,8 @@ a {
     overflow-wrap: anywhere;
   }
 
-  .hero-term .term-body > div {
+  .hero-term .term-body > div,
+  .term.term-body > div {
     padding-left: 2ch;
     text-indent: -2ch;
   }
