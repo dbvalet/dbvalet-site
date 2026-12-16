@@ -1,20 +1,21 @@
 import { useEffect, useState } from 'react';
-import { Moon, Sun } from 'lucide-react';
 
 type Theme = 'dark' | 'light';
 
-export function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>('dark');
-  const [mounted, setMounted] = useState(false);
+// With no saved choice the page follows the system setting; the toggle saves an explicit one.
+function currentTheme(): Theme {
+  const set = document.documentElement.getAttribute('data-theme');
+  if (set === 'light' || set === 'dark') return set;
+  return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
 
-  useEffect(() => {
-    const current = document.documentElement.getAttribute('data-theme');
-    setTheme(current === 'light' ? 'light' : 'dark');
-    setMounted(true);
-  }, []);
+export function ThemeToggle() {
+  const [theme, setTheme] = useState<Theme | null>(null);
+
+  useEffect(() => setTheme(currentTheme()), []);
 
   const toggle = () => {
-    const next: Theme = theme === 'dark' ? 'light' : 'dark';
+    const next: Theme = currentTheme() === 'dark' ? 'light' : 'dark';
     setTheme(next);
     document.documentElement.setAttribute('data-theme', next);
     try {
@@ -24,7 +25,7 @@ export function ThemeToggle() {
     }
   };
 
-  const label = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+  const label = theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme';
 
   return (
     <button
@@ -32,17 +33,13 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label={label}
       title={label}
-      className="press-tactile inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] cursor-pointer"
+      className="btn h-9 w-9 shrink-0 !px-0"
     >
-      {mounted ? (
-        theme === 'dark' ? (
-          <Sun className="h-3.5 w-3.5" aria-hidden="true" />
-        ) : (
-          <Moon className="h-3.5 w-3.5" aria-hidden="true" />
-        )
-      ) : (
-        <Sun className="h-3.5 w-3.5 opacity-0" aria-hidden="true" />
-      )}
+      <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+        {/* Half-inked disc: reads as light/dark without picking a side before hydration */}
+        <circle cx="10" cy="10" r="7" />
+        <path d="M10 3a7 7 0 0 1 0 14Z" fill="currentColor" />
+      </svg>
     </button>
   );
 }

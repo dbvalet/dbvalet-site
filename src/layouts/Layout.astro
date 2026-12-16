@@ -8,7 +8,7 @@ interface Props {
 
 const {
   title = 'dbvalet: A valet key for your PostgreSQL database',
-  description = 'Give an AI coding agent a temporary PostgreSQL login behind a local proxy. The real password stays in your OS keychain, and the login is dropped when the command exits.',
+  description = 'Give an AI coding agent a temporary PostgreSQL login behind a local proxy. The admin login stays in your OS keychain, never in the agent’s environment, and the temporary login is dropped when the command exits.',
 } = Astro.props;
 
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
@@ -16,7 +16,7 @@ const ogImageUrl = new URL('/og.png', Astro.site);
 ---
 
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -37,12 +37,8 @@ const ogImageUrl = new URL('/og.png', Astro.site);
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap"
-    />
+    <link rel="preload" href="/fonts/big-shoulders.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/public-sans.woff2" as="font" type="font/woff2" crossorigin />
 
     <script is:inline>
       (() => {
@@ -50,23 +46,33 @@ const ogImageUrl = new URL('/og.png', Astro.site);
         try {
           saved = localStorage.getItem('dbvalet-theme');
         } catch {}
-        const theme =
-          saved === 'light' || saved === 'dark'
-            ? saved
-            : matchMedia('(prefers-color-scheme: light)').matches
-              ? 'light'
-              : 'dark';
-        document.documentElement.setAttribute('data-theme', theme);
+        const root = document.documentElement;
+        if (saved === 'light' || saved === 'dark') root.setAttribute('data-theme', saved);
+        // The hero plays its run only with JS and motion allowed; otherwise the settled state stays.
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('anim');
       })();
     </script>
   </head>
   <body>
     <a
       href="#main"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-full focus:bg-[var(--cta-bg)] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-[var(--cta-text)] focus:outline-2 focus:outline-offset-2 focus:outline-[var(--accent)]"
+      class="code-caps sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:border-2 focus:border-[var(--rule)] focus:bg-[var(--paper-raised)] focus:px-4 focus:py-2 focus:text-[var(--ink)]"
     >
       Skip to content
     </a>
+    <svg width="0" height="0" class="absolute" aria-hidden="true" focusable="false">
+      <defs>
+        <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="5" style="stroke: var(--ink); stroke-width: 0.9; stroke-opacity: 0.7" />
+        </pattern>
+        <pattern id="hatch-fine" width="3.5" height="3.5" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
+          <line x1="0" y1="0" x2="0" y2="3.5" style="stroke: var(--ink); stroke-width: 0.6; stroke-opacity: 0.65" />
+        </pattern>
+        <pattern id="cross" width="4.5" height="4.5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <path d="M0 0V4.5M0 0H4.5" style="stroke: var(--ink); stroke-width: 0.8; stroke-opacity: 0.75" />
+        </pattern>
+      </defs>
+    </svg>
     <slot />
   </body>
 </html>
