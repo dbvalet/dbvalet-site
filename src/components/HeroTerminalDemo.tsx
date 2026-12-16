@@ -8,6 +8,18 @@ interface Line {
   text: string;
 }
 
+// Status lines (╭ / ╰) break at their separators: short segments stay whole, long ones may still wrap
+const statusParts = (s: string) =>
+  s.split(/( · |  )/).map((seg, i) =>
+    i % 2 === 0 && seg.length <= 24 ? (
+      <span key={i} className="whitespace-nowrap">
+        {seg}
+      </span>
+    ) : (
+      seg
+    ),
+  );
+
 const STEPS: { n: Step; label: string; caption: string }[] = [
   { n: 1, label: 'Cut', caption: 'dbvalet reads the admin login from your keychain and creates a temporary login for this run.' },
   { n: 2, label: 'Hand over', caption: 'The agent gets variables that point at a local proxy, with a per-run token as the password.' },
@@ -244,7 +256,7 @@ export function HeroTerminalDemo() {
                 <dt className="tag-key grid">
                   {/* both labels keep their space so the tag never changes height between steps */}
                   <span className={`[grid-area:1/1] ${step === 4 ? 'invisible' : ''}`} aria-hidden={step === 4 || undefined}>
-                    Max run time left
+                    Max run (8h) left
                   </span>
                   <span className={`[grid-area:1/1] ${step === 4 ? '' : 'invisible'}`} aria-hidden={step !== 4 || undefined}>
                     Dropped after
@@ -346,7 +358,7 @@ export function HeroTerminalDemo() {
                 style={at(i - LINES.findIndex((x) => x.step === step))}
                 aria-hidden={l.step > step || undefined}
               >
-                {l.text}
+                {/^[╭╰]/.test(l.text) ? statusParts(l.text) : l.text}
               </div>
             ))}
           </div>

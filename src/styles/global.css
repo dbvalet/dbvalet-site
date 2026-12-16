@@ -101,6 +101,12 @@ body {
   outline-offset: 3px;
 }
 
+/* the selected Quickstart step is ink-filled, so its ring sits inside, in paper */
+.qs-step[aria-selected="true"]:focus-visible {
+  outline-color: var(--paper);
+  outline-offset: -6px;
+}
+
 a {
   text-underline-offset: 0.2em;
   text-decoration-thickness: 1px;
@@ -781,6 +787,12 @@ a {
   .faq code {
     overflow-wrap: anywhere;
   }
+
+  .hero-term .term-body > div {
+    padding-left: 2ch;
+    text-indent: -2ch;
+  }
+
 
   .faq summary {
     list-style: none;

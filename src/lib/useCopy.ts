@@ -25,7 +25,7 @@ export function useCopy(resetMs = 1600) {
         (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches) ||
         /iphone|ipad|android/i.test(navigator.userAgent);
       if (isTouch) {
-        setManualLabel('Long-press to copy');
+        setManualLabel('Long-press the command');
       } else {
         const platform =
           (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ??
@@ -46,7 +46,7 @@ export function useCopy(resetMs = 1600) {
     state === 'copied'
       ? 'Copied'
       : state === 'manual'
-        ? manualLabel === 'Long-press to copy'
+        ? manualLabel === 'Long-press the command'
           ? 'Copy blocked. Long-press the command, then choose Copy'
           : `${manualLabel} to copy`
         : '';
