@@ -118,7 +118,8 @@ export function InstallPill() {
       <noscript>
         <p className="mt-2 text-[0.8125rem] text-[var(--muted)]">
           Or with Cargo:{' '}
-          <code className="mono text-[var(--ink)]">cargo install --locked --git https://github.com/dbvalet/dbvalet</code>
+          <code className="mono text-[var(--ink)]">cargo install --locked --git https://github.com/dbvalet/dbvalet</code>. Needs Rust 1.98 or
+          later; on Debian and Ubuntu, first <code className="mono text-[var(--ink)]">sudo apt install libdbus-1-dev pkg-config</code>.
         </p>
       </noscript>
     </div>

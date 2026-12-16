@@ -67,7 +67,7 @@ import PlateHead from './PlateHead.astro';
         </summary>
         <div class="pb-6 text-[1rem] leading-relaxed text-[var(--ink-2)]">
           <p class="max-w-[58ch]">
-            Yes, over TLS. When a server such as Neon says it requires a plaintext password, dbvalet retries <code class="mono">CREATE ROLE</code> with the short-lived password over TLS, so a server configured to log DDL statements records it. Supabase, RDS and Aurora use certificates from their own CAs: download the provider’s CA certificate (<code class="mono">prod-ca-2021.crt</code> from Supabase, or <code class="mono">global-bundle.pem</code> from AWS) and add <code class="mono">?sslrootcert=/absolute/path/to/file</code> to the connection string you give dbvalet.
+            Yes, over TLS. When a server such as Neon says it requires a plaintext password, dbvalet retries <code class="mono">CREATE ROLE</code> with the short-lived password over TLS, so a server configured to log DDL statements records it. Supabase, RDS and Aurora use certificates from their own CAs: download the provider’s CA certificate (<code class="mono">prod-ca-2021.crt</code> from Supabase, or <code class="mono">global-bundle.pem</code> from AWS) and add <code class="mono whitespace-nowrap">?sslrootcert=/absolute/path/to/file</code> to the connection string you give dbvalet (use <code class="mono">&amp;</code> instead of <code class="mono">?</code> if it already has parameters).
           </p>
         </div>
       </details>

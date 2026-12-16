@@ -3,17 +3,17 @@ import PlateHead from './PlateHead.astro';
 
 const stations = [
   {
-    fig: '4a · OS keychain',
+    fig: '4a · The admin login stays in the OS keychain',
     name: 'Keychain',
     text: 'The admin login stays in macOS Keychain or a Secret Service on Linux. dbvalet uses it only to create the temporary role and, at the end, drop it.',
   },
   {
-    fig: '4b · Per-run role',
+    fig: '4b · A new role exists only for this run',
     name: 'Temporary role',
     text: 'A new login for this run joins dbvalet_reader. Its password is kept valid 15 minutes ahead and moved forward every 5 minutes, up to max_ttl.',
   },
   {
-    fig: '4c · 127.0.0.1',
+    fig: '4c · The agent only reaches 127.0.0.1',
     name: 'Local proxy',
     text: 'The agent gets DATABASE_URL and the PG* variables for 127.0.0.1 with a per-run token. The proxy logs its SQL and forwards it over TLS, checked against the OS trust store.',
   },
@@ -27,7 +27,9 @@ const links: { label: string; dir: 'forward' | 'back' }[] = [
 
 <section id="how-it-works" aria-labelledby="how-title" class="plate">
   <div class="mx-auto max-w-[90rem] px-4 sm:px-6 lg:px-12">
-    <PlateHead num="04" id="how-title" title="Keychain, temporary role, local proxy." />
+    <PlateHead num="04" id="how-title" title="Keychain, temporary role, local proxy.">
+      <p class="lede mt-5">The admin login never leaves station 1. The agent only ever holds a token for 127.0.0.1.</p>
+    </PlateHead>
 
     <figure class="mt-12 border-[1.5px] border-[var(--rule)]">
       <ol class="grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)_auto_10.5rem]">
