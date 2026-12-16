@@ -194,7 +194,7 @@ export function QuickstartSection() {
               <span className="mono text-[0.8125rem] font-semibold text-[var(--ink)]">{step.file.name}</span>
               <span className="code-caps text-[var(--muted)]">Committed config</span>
             </div>
-            <pre className="mono overflow-x-auto px-4 py-3 text-[0.8125rem] leading-relaxed text-[var(--ink)]">
+            <pre className="mono whitespace-pre-wrap break-words px-4 py-3 text-[0.8125rem] leading-relaxed text-[var(--ink)]">
               {step.file.lines.map((l, i) => (
                 <div key={i} className={l.accent ? 'text-[var(--brass)]' : undefined}>
                   {l.text || ' '}
@@ -228,6 +228,9 @@ export function QuickstartSection() {
                     </div>
                   ))}
                 </div>
+                <p className="border-t border-[var(--term-rule)] px-4 py-2 text-[0.8125rem] text-[var(--term-dim)]">
+                  Simulated output.
+                </p>
               </div>
               {s.file && (
                 <div className="order-2 border-[1.5px] border-[var(--rule)] bg-[var(--paper-raised)]">
@@ -235,7 +238,7 @@ export function QuickstartSection() {
                     <span className="mono text-[0.8125rem] font-semibold text-[var(--ink)]">{s.file.name}</span>
                     <span className="code-caps text-[var(--muted)]">Committed config</span>
                   </div>
-                  <pre className="mono overflow-x-auto px-4 py-3 text-[0.8125rem] leading-relaxed text-[var(--ink)]">
+                  <pre className="mono whitespace-pre-wrap break-words px-4 py-3 text-[0.8125rem] leading-relaxed text-[var(--ink)]">
                     {s.file.lines.map((l, j) => (
                       <div key={j} className={l.accent ? 'text-[var(--brass)]' : undefined}>
                         {l.text || ' '}

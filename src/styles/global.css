@@ -290,7 +290,7 @@ a {
 
   .link {
     text-decoration: underline;
-    text-decoration-color: var(--rule-soft);
+    text-decoration-color: var(--muted);
     transition: text-decoration-color 140ms var(--ease-out);
   }
 
@@ -536,7 +536,7 @@ a {
   .ticket-copy {
     position: relative;
     flex: none;
-    min-width: 6.5rem;
+    min-width: 8.5rem;
     min-height: 3.25rem;
     padding: 0 1.25rem;
     border-left: 2px dashed var(--rule);

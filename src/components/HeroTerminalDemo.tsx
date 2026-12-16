@@ -120,7 +120,24 @@ export function HeroTerminalDemo() {
     const mq = matchMedia('(prefers-reduced-motion: reduce)');
     reduced.current = mq.matches;
     setIsReduced(mq.matches);
-    if (!mq.matches) start();
+    let io: IntersectionObserver | undefined;
+    if (!mq.matches) {
+      const term = document.querySelector('.hero-term');
+      if (term && typeof IntersectionObserver !== 'undefined') {
+        io = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((e) => e.isIntersecting)) {
+              io?.disconnect();
+              start();
+            }
+          },
+          { threshold: 0.4 },
+        );
+        io.observe(term);
+      } else {
+        start();
+      }
+    }
     const onChange = (e: MediaQueryListEvent) => {
       reduced.current = e.matches;
       setIsReduced(e.matches);
@@ -130,7 +147,10 @@ export function HeroTerminalDemo() {
       }
     };
     mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
+    return () => {
+      mq.removeEventListener('change', onChange);
+      io?.disconnect();
+    };
   }, []);
 
   useEffect(() => {
