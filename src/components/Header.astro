@@ -14,7 +14,7 @@ const mobileLinks = [{ href: '#install', label: 'Install' }, ...links];
 <header class="sticky top-0 z-50 w-full border-b-[1.5px] border-[var(--rule)] bg-[var(--paper)]">
   <div class="mx-auto flex h-14 max-w-[90rem] items-center justify-between gap-2 px-3 sm:px-6 lg:px-12">
     <div class="flex min-w-0 items-center gap-1.5 min-[390px]:gap-2 sm:gap-5">
-      <a href="#" class="display inline-flex shrink-0 items-center gap-1.5 text-[1.375rem] leading-none tracking-[0.02em] normal-case min-[390px]:gap-2 min-[390px]:text-[1.625rem]">
+      <a href="#" class="display inline-flex min-h-6 shrink-0 items-center gap-1.5 py-1 text-[1.375rem] leading-none tracking-[0.02em] normal-case min-[390px]:gap-2 min-[390px]:text-[1.625rem]">
         <svg viewBox="0 0 28 28" width="24" height="24" fill="none" class="h-5 w-5 shrink-0 min-[390px]:h-6 min-[390px]:w-6" aria-hidden="true">
           <rect x="1" y="1" width="26" height="26" class="brand-mark-plate" />
           <path d="M5.5 9.5H12.5V12.5H22.5V15.5H20V18.2H17.8V15.5H15.5V17.3H13.6V15.5H12.5V18.5H5.5V9.5Z" class="brand-mark-key" />
@@ -27,7 +27,7 @@ const mobileLinks = [{ href: '#install', label: 'Install' }, ...links];
         target="_blank"
         rel="noreferrer"
         aria-label="Version 0.1.0 release on GitHub"
-        class="cat-pill code-caps hidden min-h-7 shrink-0 items-center gap-0.5 border-[1.5px] border-[var(--rule)] px-1.5 py-0.5 !text-[0.75rem] !tracking-[0.06em] min-[360px]:inline-flex min-[440px]:gap-1 min-[440px]:!tracking-[0.16em] sm:px-2 sm:py-1"
+        class="cat-pill code-caps hidden shrink-0 items-center gap-0.5 border-[1.5px] border-[var(--rule)] px-1.5 py-0.5 !text-[0.75rem] !tracking-[0.06em] min-[360px]:inline-flex min-[440px]:gap-1 min-[440px]:!tracking-[0.16em] sm:px-2 sm:py-1"
       >
         <span><span class="hidden min-[440px]:inline">Cat. No. </span><span class="min-[440px]:hidden">v</span>0.1.0</span>
         <span aria-hidden="true">↗</span>
@@ -100,5 +100,36 @@ const mobileLinks = [{ href: '#install', label: 'Install' }, ...links];
         menu.open = false;
       }
     });
+  }
+
+  const sectionIds = ['playground', 'quickstart', 'how-it-works', 'limits', 'faq'];
+  const sections = sectionIds
+    .map((id) => ({ id, el: document.getElementById(id) }))
+    .filter((s): s is { id: string; el: HTMLElement } => s.el !== null);
+  const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.nav-link, .mobile-menu-link'));
+
+  if (sections.length && navLinks.length) {
+    let raf = 0;
+    const syncNav = () => {
+      raf = 0;
+      const line = Math.min(window.innerHeight * 0.3, 220);
+      let activeId: string | null = null;
+      for (const s of sections) {
+        if (s.el.getBoundingClientRect().top <= line) activeId = s.id;
+      }
+      for (const a of navLinks) {
+        if (activeId && a.getAttribute('href') === `#${activeId}`) {
+          a.setAttribute('aria-current', 'location');
+        } else {
+          a.removeAttribute('aria-current');
+        }
+      }
+    };
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(syncNav);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    syncNav();
   }
 </script>

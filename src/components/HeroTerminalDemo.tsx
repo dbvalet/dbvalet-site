@@ -274,7 +274,7 @@ export function HeroTerminalDemo() {
       </figure>
 
       <div className="bench hero-term term" {...attrs}>
-        <div className="term-bar">
+        <div className="term-bar js-only">
           <div role="tablist" aria-label="Run steps" className="flex flex-wrap gap-1">
             {STEPS.map((s, i) => (
               <button

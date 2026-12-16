@@ -30,7 +30,7 @@ const links: { label: string; dir: 'forward' | 'back' }[] = [
     <PlateHead num="04" id="how-title" title="Keychain, temporary role, local proxy." />
 
     <figure class="mt-12 border-[1.5px] border-[var(--rule)]">
-      <ol class="grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)_auto_10.5rem]">
+      <ol class="grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)_auto_10.5rem]">
         {
           stations.map((s, i) => (
             <>
@@ -90,22 +90,12 @@ const links: { label: string; dir: 'forward' | 'back' }[] = [
                 <p class="text-[0.9375rem] leading-relaxed text-[var(--ink-2)]">{s.text}</p>
                 <p class="code-caps mt-auto text-[var(--muted)]">Fig. {s.fig}</p>
               </li>
-              <li
-                class={
-                  i === 1
-                    ? 'flex items-center justify-center gap-3 border-y border-[var(--rule-soft)] px-5 py-2 lg:col-span-3 xl:col-span-1 xl:w-28 xl:flex-col xl:border-y-0 xl:border-x xl:px-2'
-                    : 'flex items-center justify-center gap-3 border-y border-[var(--rule-soft)] px-5 py-2 lg:w-28 lg:flex-col lg:border-y-0 lg:border-x lg:px-2'
-                }
-              >
+              <li class="flex items-center justify-center gap-3 border-y border-[var(--rule-soft)] px-5 py-2 xl:w-28 xl:flex-col xl:border-y-0 xl:border-x xl:px-2">
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 24 64"
                   class={`h-14 w-6 shrink-0 ${
-                    i === 1
-                      ? 'rotate-180 xl:rotate-90'
-                      : links[i].dir === 'forward'
-                        ? 'lg:-rotate-90'
-                        : 'rotate-180 lg:rotate-90'
+                    links[i].dir === 'forward' ? 'xl:-rotate-90' : 'rotate-180 xl:rotate-90'
                   }`}
                   fill="none"
                   stroke="var(--ink)"
@@ -113,7 +103,7 @@ const links: { label: string; dir: 'forward' | 'back' }[] = [
                 >
                   <path d="M12 2 V58 M5 50 L12 60 L19 50" />
                 </svg>
-                <span class={`code-caps max-w-[9rem] text-[var(--muted)] ${i === 1 ? 'xl:text-center' : 'lg:text-center'}`}>
+                <span class="code-caps max-w-[9rem] text-[var(--muted)] xl:text-center">
                   {links[i].label}
                 </span>
               </li>

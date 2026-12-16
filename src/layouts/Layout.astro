@@ -51,6 +51,7 @@ const ogImageUrl = new URL('/og.png', Astro.site);
           saved = localStorage.getItem('dbvalet-theme');
         } catch {}
         const root = document.documentElement;
+        root.classList.add('js');
         if (saved === 'light' || saved === 'dark') root.setAttribute('data-theme', saved);
       })();
     </script>

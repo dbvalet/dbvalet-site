@@ -171,6 +171,8 @@ a {
     --rule-soft: light-dark(#6d6a62, #8f897b);
     --brass: light-dark(#d4ae5c, #7a5a12);
     --ok: light-dark(#84c98f, #2c6636);
+    --warn: light-dark(#e2ad55, #845400);
+    --stamp-red: light-dark(#f0675c, #ab2a20);
     background: var(--paper);
     color: var(--ink);
   }
@@ -317,6 +319,27 @@ a {
     }
   }
 
+  .cat-pill {
+    min-height: 1.75rem;
+  }
+
+  .nav-link[aria-current="location"] {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--brass);
+    text-underline-offset: 0.35em;
+    text-decoration-thickness: 2px;
+  }
+
+  .mobile-menu-link[aria-current="location"] {
+    background: var(--paper);
+    font-weight: 600;
+  }
+
+  html:not(.js) .js-only {
+    display: none !important;
+  }
+
   .mobile-menu summary {
     list-style: none;
   }
@@ -367,29 +390,39 @@ a {
 
   @media (min-width: 1024px) {
     .hero-grid {
-      grid-template-columns: 40% minmax(0, 1fr) 20.5rem;
-      grid-template-rows: auto 1fr;
-      grid-template-areas: "plate master tag" "plate term term";
+      grid-template-columns: minmax(22rem, 43%) minmax(0, 1fr);
+      grid-template-rows: auto auto 1fr;
+      grid-template-areas: "plate master" "plate term" "plate tag";
       column-gap: 2rem;
       row-gap: 1.75rem;
-      padding: 0 3rem 0 0;
+      padding: 0 2.5rem 0 0;
     }
     .hero-plate {
       grid-area: plate;
       display: flex;
       flex-direction: column;
       gap: 1.75rem;
-      padding: 2.5rem 2.5rem 3.5rem 3rem;
+      padding: 2.5rem 2.25rem 3.5rem 2.5rem;
       border-right: 1.5px solid var(--rule);
     }
     .hero-head { margin-top: -2.5rem; margin-bottom: 0.75rem; }
     .hero-master { padding-top: 2.5rem; align-self: start; }
-    .hero-tag { width: auto; padding-top: 2rem; align-self: start; }
-    .hero-term { align-self: start; margin-bottom: 3rem; }
+    .hero-tag { width: min(100%, 21.5rem); justify-self: start; padding-top: 0.25rem; margin-bottom: 3rem; align-self: start; }
+    .hero-term { align-self: start; margin-bottom: 0; }
   }
 
   @media (min-width: 1280px) {
-    .hero-grid { grid-template-areas: "plate master tag" "plate term tag"; }
+    .hero-grid {
+      grid-template-columns: 40% minmax(0, 1fr) 20.5rem;
+      grid-template-rows: auto 1fr;
+      grid-template-areas: "plate master tag" "plate term tag";
+      padding: 0 3rem 0 0;
+    }
+    .hero-plate {
+      padding: 2.5rem 2.5rem 3.5rem 3rem;
+    }
+    .hero-tag { width: auto; justify-self: stretch; padding-top: 2rem; margin-bottom: 0; }
+    .hero-term { margin-bottom: 3rem; }
   }
 
   /* Install ticket: a counter ticket with a perforated stub and Brew/Cargo selector.
@@ -488,6 +521,11 @@ a {
     font-size: 0.875rem;
     white-space: nowrap;
     color: var(--ink);
+  }
+
+  .ticket-cmd code[data-wrap="true"] {
+    white-space: normal;
+    line-height: 1.45;
   }
 
   .ticket-copy {

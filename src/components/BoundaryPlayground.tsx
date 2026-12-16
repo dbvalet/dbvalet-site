@@ -102,7 +102,7 @@ export function BoundaryPlayground() {
               </h3>
               <button
                 type="button"
-                className="btn !min-h-9"
+                className="btn js-only !min-h-9"
                 onClick={() => replay(f.id)}
                 aria-label={`Replay fig. ${f.id}, ${f.title} (simulation)`}
               >

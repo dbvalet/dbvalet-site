@@ -45,7 +45,7 @@ export function InstallPill() {
   return (
     <div className="ticket-wrap">
       <div className="flex items-end justify-between gap-2">
-        <div className="ticket-tabs" role="group" aria-label="Install method">
+        <div className="ticket-tabs js-only" role="group" aria-label="Install method">
           {METHODS.map((m) => (
             <button
               key={m.id}
@@ -64,9 +64,16 @@ export function InstallPill() {
       </div>
       <div className="ticket">
         <div className="ticket-cmd-wrap">
-          <div ref={scrollRef} className="ticket-cmd" onScroll={updateOverflow}>
-            <code ref={commandRef} className="mono">
-              {active.command}
+          <div ref={scrollRef} className="ticket-cmd" tabIndex={0} onScroll={updateOverflow}>
+            <code ref={commandRef} className="mono" data-wrap={method === 'cargo' ? 'true' : undefined}>
+              {method === 'cargo' ? (
+                <>
+                  cargo install --locked --git <wbr />
+                  https://github.com/<wbr />dbvalet/<wbr />dbvalet
+                </>
+              ) : (
+                active.command
+              )}
             </code>
           </div>
           {canScrollRight && (
@@ -84,7 +91,7 @@ export function InstallPill() {
         </div>
         <button
           type="button"
-          className="ticket-copy"
+          className="ticket-copy js-only"
           data-state={state}
           onClick={() => copy(active.command, commandRef.current)}
           aria-label={state === 'copied' ? 'Copied install command' : `Copy ${active.command}`}
@@ -95,6 +102,12 @@ export function InstallPill() {
           {status}
         </span>
       </div>
+      <noscript>
+        <p className="mt-2 text-[0.8125rem] text-[var(--muted)]">
+          Or with Cargo:{' '}
+          <code className="mono text-[var(--ink)]">cargo install --locked --git https://github.com/dbvalet/dbvalet</code>
+        </p>
+      </noscript>
     </div>
   );
 }

@@ -112,7 +112,8 @@ export function QuickstartSection() {
   };
 
   return (
-    <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-12">
+    <>
+      <div className="js-only mt-12 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-12">
       <ol role="tablist" aria-label="Quickstart steps" aria-orientation="vertical" className="flex flex-col lg:col-span-5">
         {STEPS.map((s, i) => (
           <li key={s.id} role="presentation" className="border-t-[1.5px] border-[var(--rule)] last:border-b-[1.5px]">
@@ -203,6 +204,50 @@ export function QuickstartSection() {
           </div>
         )}
       </div>
-    </div>
+      </div>
+      <noscript>
+        <ol className="mt-12 flex flex-col gap-8">
+          {STEPS.map((s, i) => (
+            <li key={s.id} className="flex flex-col gap-3 border-t-[1.5px] border-[var(--rule)] pt-5">
+              <div className="flex items-baseline gap-3">
+                <span className="display text-[2rem] leading-none text-[var(--muted)]">{i + 1}</span>
+                <h3 className="display text-[1.5rem] leading-tight">{s.label}</h3>
+              </div>
+              <p className="max-w-[58ch] text-[1rem] leading-relaxed text-[var(--ink-2)]">{s.description}</p>
+              <div className="term flex flex-col">
+                <div className="term-bar">
+                  <code className="mono py-1 text-[0.8125rem] break-words text-[var(--term-text)]">
+                    <span className="t-dim select-none">$ </span>
+                    {s.command}
+                  </code>
+                </div>
+                <div className="term-body">
+                  {s.output.map((l, j) => (
+                    <div key={j} className={l.cls}>
+                      {l.text || ' '}
+                    </div>
+                  ))}
+                </div>
+              </div>
+              {s.file && (
+                <div className="border-[1.5px] border-[var(--rule)] bg-[var(--paper-raised)]">
+                  <div className="flex items-center justify-between gap-3 border-b border-[var(--rule-soft)] px-4 py-2">
+                    <span className="mono text-[0.8125rem] font-semibold text-[var(--ink)]">{s.file.name}</span>
+                    <span className="code-caps text-[var(--muted)]">Committed config</span>
+                  </div>
+                  <pre className="mono overflow-x-auto px-4 py-3 text-[0.8125rem] leading-relaxed text-[var(--ink)]">
+                    {s.file.lines.map((l, j) => (
+                      <div key={j} className={l.accent ? 'text-[var(--brass)]' : undefined}>
+                        {l.text || ' '}
+                      </div>
+                    ))}
+                  </pre>
+                </div>
+              )}
+            </li>
+          ))}
+        </ol>
+      </noscript>
+    </>
   );
 }
