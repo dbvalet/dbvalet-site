@@ -152,7 +152,7 @@ One easing, `--ease-out` (cubic-bezier(0.23, 1, 0.32, 1)).
 - **Controls**: color changes take 140ms and a press takes 120ms.
 - Pause freezes every running animation, the stamp included.
 
-**The Settled State Rule.** No-JS and reduced motion show a finished run; the server renders it. With motion and JS, CSS keyed on `html.js` and the `data-s` step markers shows step 1 until the island mounts, so the run starts from what was painted and never visibly resets. The first automatic start (`data-quiet`) leaves step 1 and the key notches as painted; only steps 2–4 and the stamp ink in, and "Run again" replays everything. If the island never mounts, the finished run returns after 6s. Under reduced motion every animation becomes a 200ms opacity fade with zero stagger delay, and the hero never auto-advances (its transport steps manually with "Next step" / "Start over").
+**The Settled State Rule.** No-JS and reduced motion show a finished run; the server renders it. With motion and JS, CSS keyed on `html.js` and the `data-s` step markers shows step 1 until the island mounts, so the run starts from what was painted and never visibly resets. The first automatic start (`data-quiet`) leaves step 1 and the key notches as painted; only steps 2–4 and the stamp ink in, and "Run again" replays everything. If the island never mounts, the finished run returns after 6s, and it stays if the island mounts later. Under reduced motion every animation becomes a 200ms opacity fade with zero stagger delay, and the hero never auto-advances (its transport steps manually with "Next step" / "Start over").
 
 ## Do's and Don'ts
 

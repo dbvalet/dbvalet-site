@@ -12,7 +12,7 @@ const limits = [
   },
   {
     title: 'A direct connection during the run',
-    textBefore: 'After ALTER ROLE … PASSWORD the agent can skip the proxy until the run ends (',
+    textBefore: 'After ALTER ROLE … PASSWORD the agent can skip the proxy until the login’s password expires or dbvalet drops it (',
     figLink: { label: 'Fig. 2b', href: '#fig-2b-title' },
     textAfter: '). Your pg_hba.conf, firewalls and security groups decide whether it can reach the database directly.',
   },
@@ -38,7 +38,7 @@ const docs = [
   <div class="mx-auto max-w-[90rem] px-4 sm:px-6 lg:px-12">
     <PlateHead num="06" id="limits-title" title="What a valet key can’t stop." />
     <p class="lede mt-5">
-      dbvalet protects against the password leaking by accident: an agent that prints its environment or logs a connection string. These it doesn’t stop.
+      dbvalet protects against the password leaking by accident: an agent that prints its environment or logs a connection string. It only controls what it hands the agent, so keep the real password out of files and variables the agent can already read, such as a <code class="mono">.env</code> file. These it doesn’t stop.
     </p>
 
     <div class="mt-12 grid gap-10 lg:grid-cols-12">

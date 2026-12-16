@@ -128,10 +128,14 @@ export function HeroTerminalDemo() {
     const mq = matchMedia('(prefers-reduced-motion: reduce)');
     reduced.current = mq.matches;
     setIsReduced(mq.matches);
+    // A slow script: global.css already fell back to the finished run, so keep it rather than reset
+    const stamp = document.querySelector('.hero-tag .stamp');
+    const fellBack = !!stamp && getComputedStyle(stamp).visibility === 'visible';
+    const autoplay = !mq.matches && !fellBack;
     setMounted(true);
-    if (!mq.matches) setStep(1);
+    if (autoplay) setStep(1);
     let io: IntersectionObserver | undefined;
-    if (!mq.matches) {
+    if (autoplay) {
       const term = document.querySelector('.hero-term');
       if (term && typeof IntersectionObserver !== 'undefined') {
         io = new IntersectionObserver(
