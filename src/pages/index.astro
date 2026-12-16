@@ -35,7 +35,7 @@ const masterKey =
           <div id="install" class="hero-install flex flex-col gap-3">
             <InstallPill client:load />
             <p class="text-[0.875rem] leading-relaxed text-[var(--muted)]">
-              Then run <code class="mono text-[var(--ink-2)]">dbvalet setup app</code> in your project. <a class="link text-[var(--ink-2)]" href="#quickstart">Quickstart</a> · Or download <a class="link text-[var(--ink-2)]" href={RELEASES_URL} target="_blank" rel="noreferrer">prebuilt archives from GitHub Releases</a>.
+              Then run <code class="mono text-[var(--ink-2)]">dbvalet setup app</code> in your project (see <a class="link text-[var(--ink-2)]" href="#quickstart">Quickstart</a>). Prebuilt archives are on <a class="link text-[var(--ink-2)]" href={RELEASES_URL} target="_blank" rel="noreferrer">GitHub Releases</a>.
             </p>
             <p class="mt-1 max-w-[34rem] border-y-2 border-[var(--brass-wash)] py-2.5 text-[0.9375rem] leading-relaxed text-[var(--ink-2)]">
               Needs an admin login that is a superuser or has CREATEROLE. It stays in your OS keychain, never in the agent’s environment. Read-only by default through PostgreSQL grants. Try it on staging first.{' '}
@@ -62,7 +62,7 @@ const masterKey =
             </g>
           </svg>
           <figcaption class="mt-3 text-[0.8125rem] leading-snug text-[var(--muted)]">
-            <span class="code-caps">Fig. 1a · </span>Master: your admin login, stays in the keychain
+            <span class="code-caps">Fig. 1a · </span>Master: your admin login
           </figcaption>
         </figure>
 
@@ -85,7 +85,7 @@ const masterKey =
       <div class="mx-auto max-w-[90rem] px-4 sm:px-6 lg:px-12">
         <PlateHead num="03" id="quickstart-title" title="Three commands after install.">
           <p class="lede mt-5">
-            You need PostgreSQL 15 or later, a login that is a superuser or has CREATEROLE, and your project’s Git repository as the current directory.
+            You need PostgreSQL 15 or later, the <a class="link text-[var(--ink)]" href="#admin-login">admin login</a> from above, and your project’s Git repository as the current directory.
           </p>
         </PlateHead>
         <QuickstartSection client:visible />

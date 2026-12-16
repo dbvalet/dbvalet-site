@@ -48,7 +48,7 @@ const FIGS: Fig[] = [
       { cls: 't-dim', text: '-- direct: skips the proxy and the run log', reply: true },
       { cls: 't-dim', text: '# at exit: sessions ended, login dropped', reply: true },
     ],
-    note: 'Honest limit: any PostgreSQL login can change its own password. Until the password expires or the run ends, the agent can connect directly, outside the proxy and the run log, if your pg_hba.conf and firewall let it reach the server. The run log redacts the password only on a best-effort basis.',
+    note: 'Honest limit: any PostgreSQL login can change its own password. Until the login’s password expires or dbvalet drops it, the agent can connect directly, outside the proxy and the run log, if your pg_hba.conf and firewall let it reach the server. The run log redacts the password only on a best-effort basis.',
     verdict: 'Contained at exit',
     tone: 'warn',
   },

@@ -107,7 +107,7 @@ All three are self-hosted Latin subsets under OFL-1.1. Hierarchy comes from scal
 
 - A centered 90rem page with 16px, 24px and 48px side gutters (`px-4 sm:px-6 lg:px-12`). Breakpoints are 640px, 1024px and 1280px.
 - Each section is a **plate**: a 1.5px ink rule across the top, 4.5rem above the content and 5rem below.
-- The hero is one grid. From 1024px it has two columns (the plate, then the bench with the claim tag under the terminal); from 1280px it has three (40%, the bench, 20.5rem for the claim tag), and the tag spans both rows. The left plate is ruled off on its right. On a phone the order is plate number, H1, lede, ticket, claim tag, terminal, master drawing, so the ticket sits on the first screen and the claim tag stays directly above its terminal.
+- The hero is one grid. From 1024px it has two columns (the plate, then the bench with the claim tag under the terminal); from 1280px it has three (40%, the bench, 20.5rem for the claim tag), and the tag spans both rows. The left plate is ruled off on its right. On a phone the order is plate number, H1, lede, ticket, master drawing (Fig. 1a), claim tag (Fig. 1b), terminal, so the ticket sits on the first screen, the figures read in number order and the claim tag stays directly above its terminal.
 - Figure sets sit in one ruled box split by 1.5px dividers, three across from 1024px.
 - The page must fit at 320px without horizontal scroll. The Brew command never wraps; the Cargo command breaks only after slashes in its URL.
 
@@ -135,7 +135,7 @@ Reuse what exists: `PlateHead`, `InstallPill`, `HeroTerminalDemo`, `BoundaryPlay
 - **Buttons** (`.btn`): a 1.5px ruled rectangle in display caps, at least 2.25rem tall. Hover fills with ink and press moves down 1px. `.btn-ink` is the solid version for the header Install link and hovers to brass. `.btn-term` is the version inside the terminal.
 - **Install ticket** (`InstallPill`, `.ticket`): the primary action, with a stamped `Brew | Cargo` selector on top and a visible `macOS & Linux` note. The command sits on a raised paper ticket (`overflow-x: auto`) with a flat right-edge `→` scroll cue when it overflows, separated by a dashed perforation from an ink Copy stub. The stub narrows below 26rem and drops under the command below 23.5rem. Copy states are "Copy", "Copied" (green stub) and "Press ⌘C" / "Press Ctrl+C" (or "Long-press the command" on touch pointers, with `--warn` stub styling; one long-press selects the whole command) when the clipboard is blocked, each announced through a status region.
 - **Terminal** (`.term`, `.term-bar`, `.term-body`, `.term-tab`): dark in both themes. Step tabs are stamped codes, and the selected tab inverts. Line colors are `.t-dim`, `.t-ok`, `.t-err`, `.t-warn`, `.t-brass` and `.t-cmd`. Terminal Copy buttons carry `data-state` styling (`--term-ok` when copied, `--term-warn` on manual fallback). Every scripted run is labelled "Simulated run" or "Simulated output", and Replay announces "Replaying simulation" through a status region.
-- **Claim tag** (`.tag`, `.tag-row`, `.tag-key`, `.door`): the badge as a key tag, with a brass-ringed eyelet, role, holder, validity countdown, doors (SELECT ✓, WRITE ✕, ADMIN ✕, with screen-reader "no"), token and a dedicated bottom stamp slot so `Void on exit` never overlaps the token.
+- **Claim tag** (`.tag`, `.tag-row`, `.tag-key`, `.door`): the badge as a key tag, with a brass-ringed eyelet, role, holder, max run (8h, then "Dropped after 9m 41s" at exit; it never counts down), doors (SELECT ✓, WRITE ✕, ADMIN ✕, with screen-reader "no"), token and a dedicated bottom stamp slot so `Void on exit` never overlaps the token.
 - **Stamp verdicts** (`.stamp-ok`, `.stamp-warn`, `.stamp-red`, `.stamp-void`): bordered display caps that always say the verdict in words ("Refused by PostgreSQL", "Contained at exit", "Expired & swept", "Void on exit").
 - **Figures**: every drawing or demo is a `figure` with a code-caps index prefix ("Fig. 2a ·") followed by a sentence-case caption, numbered by plate.
 - **Links** (`.link`): underline in `--rule-soft`, turning to the text color on hover.
@@ -152,7 +152,7 @@ One easing, `--ease-out` (cubic-bezier(0.23, 1, 0.32, 1)).
 - **Controls**: color changes take 140ms and a press takes 120ms.
 - Pause freezes every running animation, the stamp included.
 
-**The Settled State Rule.** Server render, no-JS and reduced motion show a finished run. Under reduced motion every animation becomes a 200ms opacity fade with zero stagger delay, the hero never auto-advances (its transport steps manually with "Next step" / "Start over") and the countdown stays static.
+**The Settled State Rule.** No-JS and reduced motion show a finished run; the server renders it. With motion and JS, CSS keyed on `html.js` and the `data-s` step markers shows step 1 until the island mounts, so the run starts from what was painted and never visibly resets. The first automatic start (`data-quiet`) leaves step 1 and the key notches as painted; only steps 2–4 and the stamp ink in, and "Run again" replays everything. If the island never mounts, the finished run returns after 6s, and it stays if the island mounts later. Under reduced motion every animation becomes a 200ms opacity fade with zero stagger delay, and the hero never auto-advances (its transport steps manually with "Next step" / "Start over").
 
 ## Do's and Don'ts
 

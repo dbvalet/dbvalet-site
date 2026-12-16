@@ -37,7 +37,7 @@ const STEPS: Step[] = [
   {
     id: 'commit',
     label: 'Commit',
-    command: 'git add dbvalet.toml && git commit -m "Add dbvalet config"',
+    command: 'git add dbvalet.toml && git commit -m "Add dbvalet config" -- dbvalet.toml',
     description:
       'dbvalet.toml lists the roles a run may use and how long a run may keep its login. It holds no address or password, and a change to it shows up in review.',
     output: [
@@ -157,7 +157,7 @@ export function QuickstartSection() {
                 className="btn btn-term"
                 data-state={state}
                 onClick={() => copy(step.command, commandRef.current)}
-                aria-label={state === 'copied' ? 'Copied command' : `Copy ${step.command}`}
+                aria-label={state === 'copied' ? 'Copied command' : state === 'manual' ? `${manualLabel} to copy` : `Copy ${step.command}`}
               >
                 {state === 'copied' ? 'Copied' : state === 'manual' ? manualLabel : 'Copy'}
               </button>

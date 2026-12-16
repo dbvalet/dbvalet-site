@@ -41,16 +41,9 @@ const LINES: Line[] = [
   { step: 4, cls: 't-ok', text: '╰ dbvalet  dropped dbvalet_mbaujwlfy3pvali4 · 2 queries · 9m 41s  (dbvalet log --last)' },
 ];
 
-const MAX_TTL = 8 * 3600;
 const DWELL_MS = 3200;
 // The stamp lands (420ms) before the run counts as finished, so Pause can still catch it.
 const STAMP_MS = 460;
-
-function clock(s: number) {
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  return `${h}:${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-}
 
 function Check() {
   return (
@@ -107,20 +100,23 @@ function CutCopy({ runId }: { runId: number }) {
 }
 
 export function HeroTerminalDemo() {
-  // Server render and reduced motion: the settled state, a finished run.
+  // Server render, no JS and reduced motion: the settled state, a finished run.
+  // With motion, global.css shows step 1 until mount, so the run never visibly resets.
   const [step, setStep] = useState<Step>(4);
+  const [mounted, setMounted] = useState(false);
   const [live, setLive] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [paused, setPaused] = useState(false);
-  const [left, setLeft] = useState(MAX_TTL);
   const [runId, setRunId] = useState(0);
   const [isReduced, setIsReduced] = useState(false);
+  // First automatic start: step 1 is already on screen, so it is not inked in again (see global.css)
+  const [quiet, setQuiet] = useState(false);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const reduced = useRef(true);
 
-  const start = () => {
+  const start = (first = false) => {
+    setQuiet(first);
     setRunId((r) => r + 1);
-    setLeft(MAX_TTL);
     setStep(1);
     setLive(true);
     setPaused(false);
@@ -132,22 +128,28 @@ export function HeroTerminalDemo() {
     const mq = matchMedia('(prefers-reduced-motion: reduce)');
     reduced.current = mq.matches;
     setIsReduced(mq.matches);
+    // A slow script: global.css already fell back to the finished run, so keep it rather than reset
+    const stamp = document.querySelector('.hero-tag .stamp');
+    const fellBack = !!stamp && getComputedStyle(stamp).visibility === 'visible';
+    const autoplay = !mq.matches && !fellBack;
+    setMounted(true);
+    if (autoplay) setStep(1);
     let io: IntersectionObserver | undefined;
-    if (!mq.matches) {
+    if (autoplay) {
       const term = document.querySelector('.hero-term');
       if (term && typeof IntersectionObserver !== 'undefined') {
         io = new IntersectionObserver(
           (entries) => {
             if (entries.some((e) => e.isIntersecting)) {
               io?.disconnect();
-              start();
+              start(true);
             }
           },
           { threshold: 0.4 },
         );
         io.observe(term);
       } else {
-        start();
+        start(true);
       }
     }
     const onChange = (e: MediaQueryListEvent) => {
@@ -173,13 +175,6 @@ export function HeroTerminalDemo() {
         : window.setTimeout(() => setStep((s) => (s + 1) as Step), DWELL_MS);
     return () => window.clearTimeout(t);
   }, [playing, step]);
-
-  // The clock runs only while actively playing from hand-over until exit; frozen when stopped or under reduced motion.
-  useEffect(() => {
-    if (reduced.current || !live || !playing || step === 1 || step === 4) return;
-    const t = window.setInterval(() => setLeft((s) => Math.max(0, s - 1)), 1000);
-    return () => window.clearInterval(t);
-  }, [live, playing, step]);
 
   const select = (n: Step, focus = false) => {
     setPlaying(false);
@@ -227,7 +222,13 @@ export function HeroTerminalDemo() {
       : playing
         ? 'Pause'
         : 'Play';
-  const attrs = { 'data-step': step, 'data-live': live ? '' : undefined, 'data-paused': paused ? '' : undefined };
+  const attrs = {
+    'data-step': step,
+    'data-live': live ? '' : undefined,
+    'data-paused': paused ? '' : undefined,
+    'data-mounted': mounted ? '' : undefined,
+    'data-quiet': quiet ? '' : undefined,
+  };
   // Ink-in order within a step: 50ms apart.
   const at = (i: number) => ({ '--i': i }) as React.CSSProperties;
 
@@ -254,22 +255,21 @@ export function HeroTerminalDemo() {
               </div>
               <div>
                 <dt className="tag-key grid">
-                  {/* both labels keep their space so the tag never changes height between steps */}
-                  <span className={`[grid-area:1/1] ${step === 4 ? 'invisible' : ''}`} aria-hidden={step === 4 || undefined}>
-                    Max run (8h) left
+                  {/* both labels and values keep their space so the tag never changes height between steps */}
+                  <span data-s="1" className={`[grid-area:1/1] ${step === 4 ? 'invisible' : ''}`} aria-hidden={step === 4 || undefined}>
+                    Max run
                   </span>
-                  <span className={`[grid-area:1/1] ${step === 4 ? '' : 'invisible'}`} aria-hidden={step !== 4 || undefined}>
+                  <span data-s="4" className={`[grid-area:1/1] ${step === 4 ? '' : 'invisible'}`} aria-hidden={step !== 4 || undefined}>
                     Dropped after
                   </span>
                 </dt>
-                <dd className="mono tabular fill-in text-xl font-semibold" style={at(1)}>
-                  {step === 1 ? (
-                    <span className="text-[var(--tag-muted)]">not yet</span>
-                  ) : step === 4 ? (
-                    '9m 41s'
-                  ) : (
-                    clock(left)
-                  )}
+                <dd className="mono tabular fill-in grid text-xl font-semibold" style={at(1)}>
+                  <span data-s="1" className={`[grid-area:1/1] ${step === 4 ? 'invisible' : ''}`} aria-hidden={step === 4 || undefined}>
+                    8h
+                  </span>
+                  <span data-s="4" className={`[grid-area:1/1] ${step === 4 ? '' : 'invisible'}`} aria-hidden={step !== 4 || undefined}>
+                    9m 41s
+                  </span>
                 </dd>
               </div>
             </div>
@@ -289,27 +289,30 @@ export function HeroTerminalDemo() {
             </div>
             <div className="tag-row">
               <dt className="tag-key">Token</dt>
-              <dd className="mono text-[0.8125rem] tracking-[0.06em]">
-                {step >= 2 ? (
-                  <span className="fill-in">
-                    per-run · 127.0.0.1:35013
-                  </span>
-                ) : (
-                  <span className="text-[var(--tag-muted)]">not issued yet</span>
-                )}
+              <dd className="mono grid text-[0.8125rem] tracking-[0.06em]">
+                <span
+                  data-s="1"
+                  className={`[grid-area:1/1] text-[var(--tag-muted)] ${step >= 2 ? 'invisible' : ''}`}
+                  aria-hidden={step >= 2 || undefined}
+                >
+                  not issued yet
+                </span>
+                <span data-s="2" className={`[grid-area:1/1] ${step >= 2 ? 'fill-in' : 'invisible'}`} aria-hidden={step < 2 || undefined}>
+                  per-run · 127.0.0.1:35013
+                </span>
               </dd>
             </div>
           </dl>
           <div className="flex min-h-[5.5rem] items-center justify-end px-4 pt-3.5 pb-3">
             {step === 4 && (
-              <p className="stamp stamp-void">
+              <p data-s="4" className="stamp stamp-void">
                 Void on exit
               </p>
             )}
           </div>
         </div>
         <figcaption className="mt-6 text-[0.8125rem] leading-snug text-[var(--muted)]">
-          <span className="code-caps">Fig. 1b · </span>The cut copy: a temporary login that stops working at exit, or after 8 hours by default
+          <span className="code-caps">Fig. 1b · </span>The cut copy: a temporary login that stops working at exit, or after 8 hours by default. Its password is renewed 15 minutes at a time.
         </figcaption>
       </figure>
 
@@ -354,6 +357,7 @@ export function HeroTerminalDemo() {
             {LINES.map((l, i) => (
               <div
                 key={`${runId}-${i}`}
+                data-s={l.step}
                 className={`${l.cls ?? ''} ${l.step === step ? 'fill-in' : ''} ${l.step > step ? 'invisible' : ''}`}
                 style={at(i - LINES.findIndex((x) => x.step === step))}
                 aria-hidden={l.step > step || undefined}
@@ -366,6 +370,7 @@ export function HeroTerminalDemo() {
             {STEPS.map((s, i) => (
               <span
                 key={s.n}
+                data-s={s.n}
                 className={`[grid-area:1/1] ${i + 1 === step ? '' : 'invisible'}`}
                 aria-hidden={i + 1 !== step || undefined}
               >

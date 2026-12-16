@@ -15,7 +15,8 @@ import {
 type NotePart =
   | { kind: 'text'; value: string }
   | { kind: 'code'; value: string }
-  | { kind: 'codeLink'; value: string; href: string };
+  | { kind: 'codeLink'; value: string; href: string }
+  | { kind: 'link'; value: string; href: string };
 
 interface Row {
   Icon: typeof ClaudeIcon;
@@ -53,16 +54,15 @@ const hosts: Row[] = [
       { kind: 'code', value: 'doctor' },
       { kind: 'text', value: ' and ' },
       { kind: 'code', value: 'run' },
-      { kind: 'text', value: ' refuse 14' },
+      { kind: 'text', value: ' refuse PostgreSQL 14' },
     ],
   },
   {
     Icon: NeonIcon,
     name: 'Neon',
     parts: [
-      { kind: 'text', value: 'Retries ' },
-      { kind: 'code', value: 'CREATE ROLE' },
-      { kind: 'text', value: ' when Neon asks for a plaintext password' },
+      { kind: 'text', value: 'Works over TLS, ' },
+      { kind: 'link', value: 'with one caveat', href: '#cloud-providers' },
     ],
   },
   {
@@ -119,6 +119,8 @@ const groups = [
                         <a href={p.href} class="link text-[var(--ink)]">
                           <code class="mono">{p.value}</code>
                         </a>
+                      ) : p.kind === 'link' ? (
+                        <a href={p.href} class="link text-[var(--ink)]">{p.value}</a>
                       ) : (
                         p.value
                       )
