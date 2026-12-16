@@ -19,9 +19,9 @@ colors:
   light-text-primary: "#111214"
   light-text-secondary: "#3b4048"
   light-text-muted: "#646a74"
-  light-accent: "#059669"
-  light-warn: "#b45309"
-  light-danger: "#dc2626"
+  light-accent: "#047857"
+  light-warn: "#a44c08"
+  light-danger: "#c42222"
   light-cta-bg: "#111214"
   light-cta-text: "#ffffff"
 typography:

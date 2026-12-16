@@ -257,7 +257,7 @@ export function QuickstartSection() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-white/[0.02] px-5 py-3 font-mono-code text-[11px] text-zinc-500 sm:px-6">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-white/[0.02] px-5 py-3 font-mono-code text-[11px] text-zinc-400 sm:px-6">
                 <span>Step {active.num} of 03</span>
                 <span>
                   Also available via{' '}

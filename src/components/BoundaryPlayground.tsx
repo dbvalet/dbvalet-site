@@ -240,7 +240,7 @@ export function BoundaryPlayground() {
                             </div>
                           )}
                           {line.kind === 'dim' && (
-                            <div className="text-zinc-500">{line.text}</div>
+                            <div className="text-zinc-400">{line.text}</div>
                           )}
                           {line.kind === 'out' && (
                             <div className="pl-4 text-zinc-300">{line.text}</div>

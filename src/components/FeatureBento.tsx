@@ -245,7 +245,7 @@ export function FeatureBento() {
 
                 {/* Statement log pane */}
                 <div className="mt-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-terminal)] p-4 font-mono-code text-[11.5px] leading-relaxed text-zinc-300">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/8 pb-2.5 text-[10.5px] text-zinc-500">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/8 pb-2.5 text-[10.5px] text-zinc-400">
                     <span>run_id: {activeRun.id}</span>
                     <span>
                       db: {activeRun.db} · {activeRun.ttl} · sql_log:{' '}
@@ -268,7 +268,7 @@ export function FeatureBento() {
                         <span className="rounded-md border border-amber-400/25 bg-amber-500/10 px-2.5 py-1 text-amber-300">
                           --no-sql-log active
                         </span>
-                        <p className="mt-2.5 text-[11px] text-zinc-500">
+                        <p className="mt-2.5 text-[11px] text-zinc-400">
                           Statement text and command arguments are kept off disk. Only run metadata is stored.
                         </p>
                       </motion.div>
@@ -283,7 +283,7 @@ export function FeatureBento() {
                       >
                         {activeRun.queries.map((q, idx) => (
                           <div key={idx} className="flex items-start gap-2 break-all sm:break-normal">
-                            <span className="shrink-0 text-zinc-500">{q.ts}</span>
+                            <span className="shrink-0 text-zinc-400">{q.ts}</span>
                             <span className="shrink-0 text-emerald-400">[Q]</span>
                             <span className={q.redacted ? 'text-amber-200' : 'text-zinc-200'}>
                               {q.sql}

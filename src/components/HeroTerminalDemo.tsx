@@ -278,7 +278,7 @@ export function HeroTerminalDemo() {
                       />
                     )}
                     <span className="relative z-10 inline-flex items-center gap-1.5">
-                      <span className={isActive ? 'text-emerald-400' : 'text-zinc-500'}>
+                      <span className={isActive ? 'text-emerald-400' : 'text-zinc-400'}>
                         {item.step}
                       </span>
                       <span>{item.label}</span>
@@ -387,7 +387,7 @@ export function HeroTerminalDemo() {
                         <span className="pl-2 text-zinc-300">{line.text}</span>
                       )}
                       {line.kind === 'info' && <span className="text-zinc-300">{line.text}</span>}
-                      {line.kind === 'dim' && <span className="text-zinc-500">{line.text}</span>}
+                      {line.kind === 'dim' && <span className="text-zinc-400">{line.text}</span>}
                     </motion.div>
                   ))}
                 </motion.div>
@@ -396,7 +396,7 @@ export function HeroTerminalDemo() {
 
             <div className="mt-5 flex items-center justify-between gap-4 border-t border-white/8 pt-4">
               <p className="text-xs leading-relaxed text-zinc-400">{beat.caption}</p>
-              <span className="hidden shrink-0 font-mono-code text-[11px] text-zinc-500 sm:inline">
+              <span className="hidden shrink-0 font-mono-code text-[11px] text-zinc-400 sm:inline">
                 {beat.step} / 04
               </span>
             </div>
@@ -417,9 +417,9 @@ export function HeroTerminalDemo() {
               </div>
               <div className="mt-2 flex items-center justify-between gap-2 font-mono-code text-xs">
                 <span className="text-zinc-400">app_admin</span>
-                <span className="tracking-widest text-zinc-500">••••••••••••••••</span>
+                <span className="tracking-widest text-zinc-400">••••••••••••••••</span>
               </div>
-              <p className="mt-1.5 text-[11px] text-zinc-500">
+              <p className="mt-1.5 text-[11px] text-zinc-400">
                 Used only by dbvalet for CREATE / DROP ROLE. Never passed to child processes.
               </p>
             </div>
@@ -462,7 +462,7 @@ export function HeroTerminalDemo() {
 
               <div
                 className={`mt-2.5 font-mono-code text-sm font-medium transition-colors ${
-                  beat.roleDropped ? 'text-zinc-500 line-through' : 'text-white'
+                  beat.roleDropped ? 'text-zinc-400 line-through' : 'text-white'
                 }`}
               >
                 dbvalet_7k2m9x4p1q8n5r3v
@@ -472,7 +472,7 @@ export function HeroTerminalDemo() {
               {/* Proxy + Log micro-telemetry row */}
               <div className="mt-3.5 grid grid-cols-2 gap-2 border-t border-white/8 pt-3">
                 <div className="rounded-lg bg-black/35 px-2.5 py-2">
-                  <div className="flex items-center gap-1.5 font-mono-code text-[10px] uppercase tracking-wider text-zinc-500">
+                  <div className="flex items-center gap-1.5 font-mono-code text-[10px] uppercase tracking-wider text-zinc-400">
                     <span className="relative flex h-2 w-2">
                       {beat.proxyStatus === 'live' && (
                         <span className="animate-beacon absolute inline-flex h-full w-full rounded-full bg-emerald-400" />
@@ -487,7 +487,7 @@ export function HeroTerminalDemo() {
                         }`}
                       />
                     </span>
-                    <Radio className="h-3 w-3 text-zinc-500" aria-hidden="true" />
+                    <Radio className="h-3 w-3 text-zinc-400" aria-hidden="true" />
                     Proxy
                   </div>
                   <div className="mt-1 truncate font-mono-code text-[11px] text-zinc-200">
@@ -496,7 +496,7 @@ export function HeroTerminalDemo() {
                 </div>
 
                 <div className="rounded-lg bg-black/35 px-2.5 py-2">
-                  <div className="flex items-center gap-1.5 font-mono-code text-[10px] uppercase tracking-wider text-zinc-500">
+                  <div className="flex items-center gap-1.5 font-mono-code text-[10px] uppercase tracking-wider text-zinc-400">
                     <ShieldCheck className="h-3 w-3 text-emerald-400" aria-hidden="true" />
                     SQL Log
                   </div>
@@ -507,7 +507,7 @@ export function HeroTerminalDemo() {
               </div>
             </motion.div>
 
-            <div className="flex items-center justify-between px-1 font-mono-code text-[11px] text-zinc-500">
+            <div className="flex items-center justify-between px-1 font-mono-code text-[11px] text-zinc-400">
               <span className="truncate">{beat.logDetail}</span>
               <span className="shrink-0 text-zinc-400">{beat.proxyDetail.split(' ')[0]}</span>
             </div>
