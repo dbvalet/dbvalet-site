@@ -119,6 +119,8 @@ a {
 
   .h-hero {
     font-size: clamp(2.25rem, 4.6vw, 4.25rem);
+    /* room for the comma's descender after "PostgreSQL" */
+    line-height: 1.08;
   }
 
   .h-plate {
