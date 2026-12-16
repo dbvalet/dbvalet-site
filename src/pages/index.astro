@@ -34,8 +34,7 @@ const masterKey =
           <div id="install" class="hero-install flex flex-col gap-3">
             <InstallPill client:load />
             <p class="text-[0.875rem] leading-relaxed text-[var(--muted)]">
-              or <code class="mono text-[var(--ink-2)]">cargo install --locked --git https:/<wbr />/<wbr />github.com/<wbr />dbvalet/<wbr />dbvalet</code>{' '}
-              · <a class="link" href="https://github.com/dbvalet/dbvalet/releases" target="_blank" rel="noreferrer">prebuilt archives</a>
+              Or download <a class="link text-[var(--ink-2)]" href="https://github.com/dbvalet/dbvalet/releases" target="_blank" rel="noreferrer">prebuilt archives from GitHub Releases</a>.
             </p>
             <p class="mt-1 max-w-[34rem] border-y-2 border-[var(--brass-wash)] py-2.5 text-[0.9375rem] leading-relaxed text-[var(--ink-2)]">
               Needs an admin login that is a superuser or has CREATEROLE. It stays in your OS keychain, never in the agent’s environment. Read-only by default through PostgreSQL grants. Try it on staging first.{' '}
@@ -72,7 +71,7 @@ const masterKey =
       <div class="mx-auto max-w-[90rem] px-4 sm:px-6 lg:px-12">
         <PlateHead num="02" id="playground-title" title="Try to break it.">
           <p class="lede mt-5">
-            Three things an agent might try with the reader key, and what answers each one: PostgreSQL’s grants, or dbvalet’s teardown.
+            Three things an agent might try with the reader key, and what answers each one: PostgreSQL’s grants, or dbvalet’s teardown. Simulated output.
           </p>
         </PlateHead>
         <BoundaryPlayground client:visible />
@@ -87,8 +86,8 @@ const masterKey =
           </p>
         </PlateHead>
         <QuickstartSection client:visible />
-        <p class="mt-6 max-w-[68ch] text-[0.9375rem] leading-relaxed text-[var(--ink-2)]">
-          For scripts: <code class="mono">dbvalet login</code>, <code class="mono">dbvalet init</code> and <code class="mono">dbvalet doctor</code> do what setup does, without a terminal.
+        <p class="mt-6 max-w-[58ch] text-[0.9375rem] leading-relaxed text-[var(--ink-2)]">
+          For scripts: <code class="mono">dbvalet login</code>, <code class="mono">dbvalet init</code> and <code class="mono">dbvalet doctor</code> do what setup does, without interactive prompts.
         </p>
       </div>
     </section>

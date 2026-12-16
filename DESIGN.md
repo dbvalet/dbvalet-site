@@ -96,11 +96,11 @@ All three are self-hosted Latin subsets under OFL-1.1. Hierarchy comes from scal
 
 ### Hierarchy
 - **Hero** (`.display .h-hero`; 800, clamp(2.25rem, 4.6vw, 4.25rem), line-height 1.08, tracking 0.01em, balanced): the H1 only. The taller line-height leaves room for the comma after "PostgreSQL".
-- **Plate heading** (`.display .h-plate`; 800, clamp(2.25rem, 4.6vw, 3.75rem), line-height 0.92, max 18ch): every H2, through `PlateHead`.
+- **Plate heading** (`.display .h-plate`; 800, clamp(2.25rem, 4.6vw, 3.75rem), line-height 1.04, max 18ch): every H2, through `PlateHead`.
 - **Figure title** (`.display .h-fig`; 800, 1.75rem, line-height 1): H3 inside figures.
 - **Code caps** (`.code-caps`; 700, 0.8125rem, tracking 0.16em, uppercase): plate numbers, figure captions, step codes and footer marks. `.tag-key` is its smaller tag version (0.75rem, tracking 0.2em).
 - **Lede** (`.lede`; 1.125rem, line-height 1.55, `--ink-2`, max 62ch): one paragraph under each plate heading.
-- **Body** (0.9375rem, relaxed line-height, `--ink-2`, max 68ch): notes, limits and FAQ answers.
+- **Body** (0.9375rem, relaxed line-height, `--ink-2`, max 58ch): notes, limits and FAQ answers.
 - **Mono** (`.mono`): inline commands at 0.9em of the sans, the ticket command at 0.875rem, terminal text at 0.78rem with line-height 1.65.
 
 ## Layout
@@ -133,15 +133,15 @@ Reuse what exists: `PlateHead`, `InstallPill`, `HeroTerminalDemo`, `BoundaryPlay
 
 - **Plate and index tab** (`.plate`, `.plate-no`, `PlateHead`): the plate number hangs from the section rule as a tab ruled on three sides, set in code caps and hidden from screen readers. It carries only "Plate NN", never a phrase.
 - **Buttons** (`.btn`): a 1.5px ruled rectangle in display caps, at least 2.25rem tall. Hover fills with ink and press moves down 1px. `.btn-ink` is the solid version for the header Install link and hovers to brass. `.btn-term` is the version inside the terminal.
-- **Install ticket** (`InstallPill`, `.ticket`): the primary action. The command sits on a raised paper ticket with a dashed perforation to an ink Copy stub. The stub narrows below 26rem and drops under the command below 22rem. Copy states are "Copy", "Copied" (green stub) and "Press ⌘C" (or the platform's shortcut) when the clipboard is blocked, each announced through a status region.
-- **Terminal** (`.term`, `.term-bar`, `.term-body`, `.term-tab`): dark in both themes. Step tabs are stamped codes, and the selected tab inverts. Line colors are `.t-dim`, `.t-ok`, `.t-err`, `.t-warn`, `.t-brass` and `.t-cmd`. Every scripted run is labelled "Simulated run" or "(simulation)".
-- **Claim tag** (`.tag`, `.tag-row`, `.tag-key`, `.door`): the badge as a key tag, with role, holder, validity countdown, doors (SELECT ✓, WRITE ✕, ADMIN ✕, with screen-reader "no") and token.
-- **Stamp verdicts** (`.stamp-ok`, `.stamp-warn`, `.stamp-red`, `.stamp-void`): bordered display caps that always say the verdict in words ("Refused by PostgreSQL", "Contained at exit", "Void on exit").
+- **Install ticket** (`InstallPill`, `.ticket`): the primary action, with a stamped `Brew | Cargo` selector on top. The command sits on a raised paper ticket (`overflow-x: auto`) with a dashed perforation to an ink Copy stub. The stub narrows below 26rem and drops under the command below 23.5rem. Copy states are "Copy", "Copied" (green stub) and "Press ⌘C" / "Press Ctrl+C" (or "Selected — tap Copy" on touch pointers) when the clipboard is blocked, each announced through a status region.
+- **Terminal** (`.term`, `.term-bar`, `.term-body`, `.term-tab`): dark in both themes. Step tabs are stamped codes, and the selected tab inverts. Line colors are `.t-dim`, `.t-ok`, `.t-err`, `.t-warn`, `.t-brass` and `.t-cmd`. Every scripted run is labelled "Simulated run" or "Simulated output".
+- **Claim tag** (`.tag`, `.tag-row`, `.tag-key`, `.door`): the badge as a key tag, with role, holder, validity countdown, doors (SELECT ✓, WRITE ✕, ADMIN ✕, with screen-reader "no"), token and a dedicated bottom stamp slot so `Void on exit` never overlaps the token.
+- **Stamp verdicts** (`.stamp-ok`, `.stamp-warn`, `.stamp-red`, `.stamp-void`): bordered display caps that always say the verdict in words ("Refused by PostgreSQL", "Contained at exit", "Expired & swept", "Void on exit").
 - **Figures**: every drawing or demo is a `figure` with a code-caps caption, "Fig. 2a · …", numbered by plate.
 - **Links** (`.link`): underline in `--rule-soft`, turning to the text color on hover.
 - **Trust line**: a paragraph between two 2px brass-wash rules, used once for the admin-login fact under the ticket.
 - **FAQ** (`.faq`): `details` with a plus mark that turns 45deg when open.
-- **Header**: a 56px sticky bar under a 1.5px rule with the wordmark, the "Cat. No." version pill, nav from 1024px, the Install button, GitHub and the theme toggle.
+- **Header**: a 56px sticky bar under a 1.5px rule with the wordmark, the "Cat. No." version pill (from 360px), nav from 1024px (native `<details>` jump menu below 1024px), the Install button, GitHub and the theme toggle (which rotates 180deg in dark mode with `aria-pressed`).
 
 ### Motion
 

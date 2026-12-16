@@ -64,8 +64,8 @@ const BITTING: [number, number][] = [
 function CutCopy({ runId }: { runId: number }) {
   return (
     <svg className="block h-auto w-full" viewBox="0 8 360 104" aria-hidden="true">
-      {/* string from the bow to the tag's eyelet */}
-      <path d="M51 66 C 58 104, 150 86, 180 112" fill="none" stroke="var(--ink)" strokeWidth="1.4" />
+      {/* string from the bow to the tag's eyelet rim */}
+      <path d="M51 66 C 58 98, 150 84, 180 101" fill="none" stroke="var(--ink)" strokeWidth="1.4" />
       <g transform="rotate(-9 150 50)">
         <g stroke="var(--ink)" strokeWidth="2" strokeLinejoin="round">
           <path
@@ -217,7 +217,7 @@ export function HeroTerminalDemo() {
                 </span>
               </dd>
             </div>
-            <div className="px-5 pt-2.5 pb-3.5">
+            <div className="tag-row">
               <dt className="tag-key">Token</dt>
               <dd className="mono text-[0.8125rem] tracking-[0.06em]">
                 {step >= 2 ? (
@@ -230,11 +230,13 @@ export function HeroTerminalDemo() {
               </dd>
             </div>
           </dl>
-          {step === 4 && (
-            <p className="stamp stamp-void absolute right-3 bottom-2" data-from="4">
-              Void on exit
-            </p>
-          )}
+          <div className="flex min-h-[5.5rem] items-center justify-end px-4 pt-3.5 pb-3">
+            {step === 4 && (
+              <p className="stamp stamp-void" data-from="4">
+                Void on exit
+              </p>
+            )}
+          </div>
         </div>
         <figcaption className="code-caps mt-6 text-[var(--muted)]">
           Fig. 1b · The cut copy: a temporary login that stops working at exit, or at max_ttl (8 hours by default)
@@ -266,7 +268,7 @@ export function HeroTerminalDemo() {
           </div>
           <button
             type="button"
-            className="btn btn-term !min-h-8 !text-[0.8125rem]"
+            className="btn btn-term"
             onClick={toggle}
           >
             {done ? 'Run again' : playing ? 'Pause' : 'Play'}

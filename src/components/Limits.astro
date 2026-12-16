@@ -20,11 +20,12 @@ const limits = [
   },
   {
     title: 'Two databases on one server',
-    text: 'dbvalet_reader belongs to the whole PostgreSQL server. Set up two databases on one server and each admin login can read the other’s tables if it can connect there. Use a separate server, or a group role you create for each database.',
+    text: 'dbvalet_reader belongs to the whole PostgreSQL server. Set up two databases on one server and any temporary reader login, as well as each admin login, can read the other database’s tables if allowed to connect there. Use a separate server, or a group role you create for each database.',
   },
 ];
 
 const docs = [
+  { label: 'CLI reference (README)', href: 'https://github.com/dbvalet/dbvalet#readme' },
   { label: 'SECURITY.md', href: 'https://github.com/dbvalet/dbvalet/blob/main/SECURITY.md' },
   { label: 'Source', href: 'https://github.com/dbvalet/dbvalet' },
   { label: 'Report a vulnerability', href: 'https://github.com/dbvalet/dbvalet/security' },
@@ -48,7 +49,7 @@ const docs = [
               </span>
               <div>
                 <h3 class="display text-[1.5rem] leading-tight">{l.title}</h3>
-                <p class="mt-1.5 max-w-[68ch] text-[0.9375rem] leading-relaxed text-[var(--ink-2)]">{l.text}</p>
+                <p class="mt-1.5 max-w-[58ch] text-[0.9375rem] leading-relaxed text-[var(--ink-2)]">{l.text}</p>
               </div>
             </li>
           ))
@@ -61,7 +62,7 @@ const docs = [
             {
               docs.map((d) => (
                 <li class="border-t border-[var(--rule-soft)]">
-                  <a href={d.href} target="_blank" rel="noreferrer" class="flex min-h-11 items-center justify-between gap-3 py-2 hover:text-[var(--brass)]">
+                  <a href={d.href} target="_blank" rel="noreferrer" class="doc-link flex min-h-11 items-center justify-between gap-3 py-2">
                     <span>{d.label}</span>
                     <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
                       <path d="M5 11L11 5M6 5h5v5" />

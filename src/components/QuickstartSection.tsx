@@ -62,9 +62,9 @@ const STEPS: Step[] = [
 export function QuickstartSection() {
   const [active, setActive] = useState(0);
   const [run, setRun] = useState(0);
-  const { state, shortcut, status, copy, reset } = useCopy();
+  const { state, manualLabel, status, copy, reset } = useCopy();
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const commandRef = useRef<HTMLElement>(null);
+  const commandRef = useRef<HTMLSpanElement>(null);
   const step = STEPS[active];
 
   const select = (i: number, focus = false) => {
@@ -106,8 +106,8 @@ export function QuickstartSection() {
               tabIndex={active === i ? 0 : -1}
               onClick={() => select(i)}
               onKeyDown={(e) => onKeyDown(e, i)}
-              className={`group grid w-full cursor-pointer grid-cols-[3rem_minmax(0,1fr)] items-baseline gap-x-3 py-4 pr-3 text-left transition-colors ${
-                active === i ? 'bg-[var(--ink)] text-[var(--paper)]' : 'hover:bg-[var(--paper-raised)]'
+              className={`qs-step group grid w-full cursor-pointer grid-cols-[3rem_minmax(0,1fr)] items-baseline gap-x-3 py-4 pr-3 text-left transition-colors ${
+                active === i ? 'bg-[var(--ink)] text-[var(--paper)]' : ''
               }`}
             >
               <span className="display pl-3 text-[2.25rem] leading-none">{i + 1}</span>
@@ -121,24 +121,29 @@ export function QuickstartSection() {
       </ol>
 
       <div id="qs-panel" role="tabpanel" aria-labelledby={`qs-tab-${step.id}`} className="flex flex-col gap-4 lg:col-span-7">
-        <p className="text-[1rem] leading-relaxed text-[var(--ink-2)]">{step.description}</p>
+        <p className="max-w-[58ch] text-[1rem] leading-relaxed text-[var(--ink-2)]">{step.description}</p>
         <div className="term flex flex-col">
           <div className="term-bar">
-            <code ref={commandRef} className="mono min-w-0 flex-1 basis-full py-1 text-[0.8125rem] break-words text-[var(--term-text)] sm:basis-0">
+            <code className="mono min-w-0 flex-1 basis-full py-1 text-[0.8125rem] break-words text-[var(--term-text)] sm:basis-0">
               <span className="t-dim select-none">$ </span>
-              {step.command}
+              <span ref={commandRef}>{step.command}</span>
             </code>
             <div className="flex shrink-0 gap-1.5">
-              <button type="button" className="btn btn-term !min-h-8 !text-[0.8125rem]" onClick={() => setRun((r) => r + 1)}>
-                Run (simulation)
-              </button>
               <button
                 type="button"
-                className="btn btn-term !min-h-8 !text-[0.8125rem]"
+                className="btn btn-term"
                 onClick={() => copy(step.command, commandRef.current)}
                 aria-label={state === 'copied' ? 'Copied command' : `Copy ${step.command}`}
               >
-                {state === 'copied' ? 'Copied' : state === 'manual' ? `Press ${shortcut}` : 'Copy'}
+                {state === 'copied' ? 'Copied' : state === 'manual' ? manualLabel : 'Copy'}
+              </button>
+              <button
+                type="button"
+                className="btn btn-term"
+                onClick={() => setRun((r) => r + 1)}
+                aria-label={`Replay ${step.label.toLowerCase()} output (simulation)`}
+              >
+                Replay
               </button>
               <span role="status" className="sr-only">
                 {status}
@@ -152,6 +157,9 @@ export function QuickstartSection() {
               </div>
             ))}
           </div>
+          <p className="border-t border-[var(--term-rule)] px-4 py-2 text-[0.8125rem] text-[var(--term-dim)]">
+            Simulated output.
+          </p>
         </div>
       </div>
     </div>

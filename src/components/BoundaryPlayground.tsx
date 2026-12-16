@@ -65,7 +65,7 @@ const FIGS: Fig[] = [
       { cls: 't-ok', text: '`app`: dropped the leftover login `dbvalet_juhy6aiwjyzzuevm`', reply: true },
     ],
     note: 'The leftover login can’t sign in once its password expires, and dbvalet gc or the next run on that database drops it.',
-    verdict: 'Copy filed down',
+    verdict: 'Expired & swept',
     tone: 'ok',
   },
 ];
@@ -82,7 +82,7 @@ export function BoundaryPlayground() {
           <figure
             key={f.id}
             aria-labelledby={`fig-${f.id}-title`}
-            className={`flex flex-col gap-4 p-5 sm:p-6 ${i > 0 ? 'border-t-[1.5px] border-[var(--rule)] lg:border-t-0 lg:border-l-[1.5px]' : ''}`}
+            className={`flex flex-col gap-4 p-5 sm:p-6 lg:row-span-5 lg:grid lg:grid-rows-subgrid lg:gap-y-4 ${i > 0 ? 'border-t-[1.5px] border-[var(--rule)] lg:border-t-0 lg:border-l-[1.5px]' : ''}`}
           >
             <div className="flex items-baseline justify-between gap-3">
               <h3 id={`fig-${f.id}-title`} className="display h-fig">
@@ -109,7 +109,7 @@ export function BoundaryPlayground() {
               ))}
             </div>
             <p className="text-[0.9375rem] leading-relaxed text-[var(--ink-2)]">{f.note}</p>
-            <div key={`v${run}`} className={`mt-auto pt-2 ${run ? 'replay' : ''}`}>
+            <div key={`v${run}`} className={`self-end pt-2 ${run ? 'replay' : ''}`}>
               <p
                 className={`stamp ${f.tone === 'ok' ? 'stamp-ok' : 'stamp-warn'}`}
                 style={run ? { animationDelay: `${300 + f.lines.length * 140}ms` } : undefined}

@@ -32,11 +32,22 @@ export function ThemeToggle() {
       type="button"
       onClick={toggle}
       aria-label={label}
+      aria-pressed={theme === 'dark'}
       title={label}
-      className="btn h-9 w-9 shrink-0 !px-0"
+      className="btn header-icon-btn w-9 shrink-0 !px-0"
     >
-      <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-        {/* Half-inked disc: reads as light/dark without picking a side before hydration */}
+      <svg
+        viewBox="0 0 20 20"
+        width="16"
+        height="16"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        aria-hidden="true"
+        className="theme-icon"
+        style={theme === 'dark' ? { transform: 'rotate(180deg)' } : undefined}
+      >
+        {/* Half-inked disc: flips 180° in dark mode */}
         <circle cx="10" cy="10" r="7" />
         <path d="M10 3a7 7 0 0 1 0 14Z" fill="currentColor" />
       </svg>

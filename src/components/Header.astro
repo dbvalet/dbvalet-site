@@ -11,15 +11,15 @@ const links = [
 ---
 
 <header class="sticky top-0 z-50 w-full border-b-[1.5px] border-[var(--rule)] bg-[var(--paper)]">
-  <div class="mx-auto flex h-14 max-w-[90rem] items-center justify-between gap-2 px-4 sm:px-6 lg:px-12">
-    <div class="flex min-w-0 items-center gap-3 sm:gap-5">
-      <a href="#" class="display text-[1.625rem] leading-none tracking-[0.02em] normal-case">dbvalet</a>
+  <div class="mx-auto flex h-14 max-w-[90rem] items-center justify-between gap-2 px-3 sm:px-6 lg:px-12">
+    <div class="flex min-w-0 items-center gap-2 sm:gap-5">
+      <a href="#" class="display inline-flex items-center gap-2 text-[1.625rem] leading-none tracking-[0.02em] normal-case">dbvalet</a>
       <a
         href="https://github.com/dbvalet/dbvalet/releases/tag/v0.1.0"
         target="_blank"
         rel="noreferrer"
         aria-label="Version 0.1.0 release on GitHub"
-        class="code-caps hidden border-[1.5px] border-[var(--rule)] px-2 py-1 !text-[0.75rem] hover:bg-[var(--ink)] hover:text-[var(--paper)] min-[400px]:inline-block"
+        class="cat-pill code-caps hidden shrink-0 border-[1.5px] border-[var(--rule)] px-1.5 py-0.5 !text-[0.75rem] min-[360px]:inline-block sm:px-2 sm:py-1"
       >
         Cat. No. 0.1.0
       </a>
@@ -27,19 +27,19 @@ const links = [
 
     <nav aria-label="Primary" class="hidden items-center gap-6 lg:flex">
       {links.map((l) => (
-        <a href={l.href} class="link py-2.5 text-[0.9375rem] text-[var(--ink-2)] no-underline hover:text-[var(--ink)] hover:underline">
+        <a href={l.href} class="link nav-link py-2.5 text-[0.9375rem] text-[var(--ink-2)] no-underline">
           {l.label}
         </a>
       ))}
     </nav>
 
-    <div class="flex shrink-0 items-center gap-2">
-      <a href="#install" class="btn btn-ink h-9">Install</a>
+    <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
+      <a href="#install" class="btn btn-ink hidden !px-3.5 min-[520px]:inline-flex">Install</a>
       <a
         href="https://github.com/dbvalet/dbvalet"
         target="_blank"
         rel="noreferrer"
-        class="btn h-9 !px-2.5"
+        class="btn header-icon-btn w-9 !px-0 sm:w-auto sm:!px-2.5"
         aria-label="dbvalet on GitHub"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -50,6 +50,28 @@ const links = [
         <span class="hidden sm:inline">GitHub</span>
       </a>
       <ThemeToggle client:load />
+      <details class="mobile-menu relative lg:hidden">
+        <summary class="btn header-icon-btn !px-2.5">Menu</summary>
+        <nav
+          aria-label="Section menu"
+          class="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-56 border-[1.5px] border-[var(--rule)] bg-[var(--paper-raised)]"
+        >
+          <ul>
+            {links.map((l) => (
+              <li class="border-b border-[var(--rule-soft)] last:border-b-0">
+                <a
+                  href={l.href}
+                  onclick="this.closest('details')?.removeAttribute('open')"
+                  class="mobile-menu-link flex min-h-11 items-center justify-between px-4 text-[0.9375rem] text-[var(--ink)]"
+                >
+                  <span>{l.label}</span>
+                  <span class="code-caps text-[var(--muted)]" aria-hidden="true">→</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </details>
     </div>
   </div>
 </header>

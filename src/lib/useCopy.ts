@@ -7,6 +7,7 @@ export type CopyState = 'idle' | 'copied' | 'manual';
 export function useCopy(resetMs = 1600) {
   const [state, setState] = useState<CopyState>('idle');
   const [shortcut, setShortcut] = useState('⌘C');
+  const [manualLabel, setManualLabel] = useState('Press ⌘C');
   const timer = useRef<number | undefined>(undefined);
 
   const reset = () => {
@@ -20,10 +21,19 @@ export function useCopy(resetMs = 1600) {
     try {
       await navigator.clipboard.writeText(text);
     } catch {
-      const platform =
-        (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ??
-        navigator.userAgent;
-      setShortcut(/mac|iphone|ipad/i.test(platform) ? '⌘C' : 'Ctrl+C');
+      const isTouch =
+        (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches) ||
+        /iphone|ipad|android/i.test(navigator.userAgent);
+      if (isTouch) {
+        setManualLabel('Selected — tap Copy');
+      } else {
+        const platform =
+          (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ??
+          navigator.userAgent;
+        const key = /mac/i.test(platform) ? '⌘C' : 'Ctrl+C';
+        setShortcut(key);
+        setManualLabel(`Press ${key}`);
+      }
       if (el) window.getSelection()?.selectAllChildren(el);
       next = 'manual';
     }
@@ -33,7 +43,13 @@ export function useCopy(resetMs = 1600) {
   };
 
   const status =
-    state === 'copied' ? 'Copied' : state === 'manual' ? `Press ${shortcut} to copy` : '';
+    state === 'copied'
+      ? 'Copied'
+      : state === 'manual'
+        ? manualLabel.startsWith('Selected')
+          ? manualLabel
+          : `${manualLabel} to copy`
+        : '';
 
-  return { state, shortcut, status, copy, reset };
+  return { state, shortcut, manualLabel, status, copy, reset };
 }

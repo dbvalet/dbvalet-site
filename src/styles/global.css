@@ -79,6 +79,7 @@ html {
   -moz-osx-font-smoothing: grayscale;
   scroll-behavior: smooth;
   scroll-padding-top: 4.5rem;
+  overflow-x: clip;
   accent-color: var(--brass);
   caret-color: var(--brass);
 }
@@ -125,6 +126,7 @@ a {
 
   .h-plate {
     font-size: clamp(2.25rem, 4.6vw, 3.75rem);
+    line-height: 1.04;
   }
 
   .h-fig {
@@ -247,6 +249,8 @@ a {
   }
 
   .btn-term {
+    min-height: 2rem;
+    font-size: 0.8125rem;
     border-color: var(--term-rule);
     color: var(--term-text);
   }
@@ -273,6 +277,37 @@ a {
     .link:hover {
       text-decoration-color: currentColor;
     }
+    .cat-pill:hover {
+      background: var(--ink);
+      color: var(--paper);
+    }
+    .nav-link:hover {
+      color: var(--ink);
+      text-decoration: underline;
+    }
+    .mobile-menu-link:hover {
+      background: var(--ink);
+      color: var(--paper);
+    }
+    .qs-step[aria-selected="false"]:hover {
+      background: var(--paper-raised);
+    }
+    .doc-link:hover,
+    .faq-summary:hover {
+      color: var(--brass);
+    }
+  }
+
+  .mobile-menu summary {
+    list-style: none;
+  }
+
+  .mobile-menu summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .theme-icon {
+    transition: transform 160ms var(--ease-out);
   }
 
   /* Plate 01: the plate on the left, the bench on the right; on a phone the claim tag sits under the H1 */
@@ -331,11 +366,51 @@ a {
     .hero-grid { grid-template-areas: "plate master tag" "plate term tag"; }
   }
 
-  /* Install ticket: a counter ticket with a perforated stub. The command never wraps:
-     the stub narrows, then drops below the command when the ticket gets narrow. */
+  /* Install ticket: a counter ticket with a perforated stub and Brew/Cargo selector.
+     The command never wraps: it scrolls cleanly when long, and the stub drops below
+     the command when the ticket gets narrow. */
   .ticket-wrap {
     container-type: inline-size;
     max-width: 34rem;
+  }
+
+  .ticket-tabs {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    margin-bottom: -2px;
+  }
+
+  .ticket-tab {
+    min-height: 2rem;
+    padding: 0 0.75rem;
+    border: 2px solid var(--rule);
+    background: var(--paper);
+    color: var(--muted);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 0.875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      background-color 140ms var(--ease-out),
+      color 140ms var(--ease-out);
+  }
+
+  .ticket-tab + .ticket-tab {
+    margin-left: -2px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ticket-tab[aria-pressed="false"]:hover {
+      color: var(--ink);
+    }
+  }
+
+  .ticket-tab[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--paper);
   }
 
   .ticket {
@@ -349,11 +424,13 @@ a {
   .ticket-cmd {
     flex: 1;
     min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
     display: flex;
     flex-direction: column;
     justify-content: center;
     gap: 0.125rem;
-    padding: 0.625rem 1rem;
+    padding: 0.75rem 1rem;
   }
 
   .ticket-cmd code {
@@ -386,7 +463,7 @@ a {
     .ticket-copy { min-width: 4.5rem; padding: 0 0.75rem; }
   }
 
-  @container (max-width: 22rem) {
+  @container (max-width: 23.5rem) {
     .ticket { flex-direction: column; }
     .ticket-copy { min-height: 2.75rem; border-left: 0; border-top: 2px dashed var(--rule); }
   }
@@ -527,9 +604,18 @@ a {
   .stamp-void {
     color: var(--tag-red);
     background: color-mix(in srgb, var(--tag-paper) 82%, transparent);
-    font-size: 2.25rem;
+    font-size: 2rem;
     border-width: 4px;
     transform: rotate(-8deg);
+  }
+
+  @media (pointer: coarse) {
+    .term-tab,
+    .btn-term,
+    .ticket-tab,
+    .header-icon-btn {
+      min-height: 2.75rem;
+    }
   }
 
   /* Signature moment: the copy is cut, the tag fills, the run voids it */
@@ -634,7 +720,8 @@ a {
   .btn:active {
     transform: none;
   }
-  .faq-mark {
+  .faq-mark,
+  .theme-icon {
     transition: none;
   }
 }
