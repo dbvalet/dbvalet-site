@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 interface Line {
   cls?: string;
@@ -73,9 +73,21 @@ const FIGS: Fig[] = [
 export function BoundaryPlayground() {
   // Every figure renders settled; Replay plays its reply in again.
   const [runs, setRuns] = useState<Record<string, number>>({});
+  const [replayStatus, setReplayStatus] = useState('');
+  const statusTimer = useRef<number | undefined>(undefined);
+
+  const replay = (id: string) => {
+    setRuns((r) => ({ ...r, [id]: (r[id] ?? 0) + 1 }));
+    window.clearTimeout(statusTimer.current);
+    setReplayStatus('Replaying simulation');
+    statusTimer.current = window.setTimeout(() => setReplayStatus(''), 2500);
+  };
 
   return (
     <div className="mt-12 grid border-[1.5px] border-[var(--rule)] lg:grid-cols-3">
+      <span role="status" className="sr-only">
+        {replayStatus}
+      </span>
       {FIGS.map((f, i) => {
         const run = runs[f.id] ?? 0;
         return (
@@ -91,7 +103,7 @@ export function BoundaryPlayground() {
               <button
                 type="button"
                 className="btn !min-h-9"
-                onClick={() => setRuns((r) => ({ ...r, [f.id]: run + 1 }))}
+                onClick={() => replay(f.id)}
                 aria-label={`Replay fig. ${f.id}, ${f.title} (simulation)`}
               >
                 Replay
@@ -117,8 +129,8 @@ export function BoundaryPlayground() {
                 {f.verdict}
               </p>
             </div>
-            <figcaption className="code-caps text-[var(--muted)]">
-              Fig. {f.id} · {f.caption}
+            <figcaption className="text-[0.8125rem] leading-snug text-[var(--muted)]">
+              <span className="code-caps">Fig. {f.id} · </span>{f.caption}
             </figcaption>
           </figure>
         );

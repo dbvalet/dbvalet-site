@@ -98,7 +98,7 @@ All three are self-hosted Latin subsets under OFL-1.1. Hierarchy comes from scal
 - **Hero** (`.display .h-hero`; 800, clamp(2.25rem, 4.6vw, 4.25rem), line-height 1.08, tracking 0.01em, balanced): the H1 only. The taller line-height leaves room for the comma after "PostgreSQL".
 - **Plate heading** (`.display .h-plate`; 800, clamp(2.25rem, 4.6vw, 3.75rem), line-height 1.04, max 18ch): every H2, through `PlateHead`.
 - **Figure title** (`.display .h-fig`; 800, 1.75rem, line-height 1): H3 inside figures.
-- **Code caps** (`.code-caps`; 700, 0.8125rem, tracking 0.16em, uppercase): plate numbers, figure captions, step codes and footer marks. `.tag-key` is its smaller tag version (0.75rem, tracking 0.2em).
+- **Code caps** (`.code-caps`; 700, 0.8125rem, tracking 0.16em, uppercase): plate numbers, figure index prefixes, step codes and footer marks. `.tag-key` is its smaller tag version (0.75rem, tracking 0.2em).
 - **Lede** (`.lede`; 1.125rem, line-height 1.55, `--ink-2`, max 62ch): one paragraph under each plate heading.
 - **Body** (0.9375rem, relaxed line-height, `--ink-2`, max 58ch): notes, limits and FAQ answers.
 - **Mono** (`.mono`): inline commands at 0.9em of the sans, the ticket command at 0.875rem, terminal text at 0.78rem with line-height 1.65.
@@ -107,7 +107,7 @@ All three are self-hosted Latin subsets under OFL-1.1. Hierarchy comes from scal
 
 - A centered 90rem page with 16px, 24px and 48px side gutters (`px-4 sm:px-6 lg:px-12`). Breakpoints are 640px, 1024px and 1280px.
 - Each section is a **plate**: a 1.5px ink rule across the top, 4.5rem above the content and 5rem below.
-- The hero is one grid. From 1024px it has three columns (40%, the bench, 20.5rem for the claim tag). The left plate is ruled off on its right, and from 1280px the tag spans both rows. On a phone the order is plate number, H1, lede, claim tag, ticket, master drawing, terminal, so the tag and the ticket share the first screen.
+- The hero is one grid. From 1024px it has three columns (40%, the bench, 20.5rem for the claim tag). The left plate is ruled off on its right, and from 1280px the tag spans both rows. On a phone the order is plate number, H1, lede, ticket, claim tag, terminal, master drawing, so the ticket sits on the first screen and the claim tag stays directly above its terminal.
 - Figure sets sit in one ruled box split by 1.5px dividers, three across from 1024px.
 - The page must fit at 320px without horizontal scroll. The install command never wraps.
 
@@ -118,7 +118,7 @@ Flat. Depth comes from ink rules, hatching and switching materials, not from sha
 **Shadow Vocabulary**
 - **Hanging tag** (`box-shadow: 0 18px 32px -18px color-mix(in srgb, var(--tag-ink) 45%, transparent)`): the claim tag only, which hangs off the cut copy on its string.
 
-Physical objects tilt instead of lifting: the claim tag sits at 2.5deg, a verdict stamp at -2deg and the void stamp at -8deg.
+Physical objects tilt instead of lifting: the claim tag sits at 2.5deg (1.25deg on narrow phones), a verdict stamp at -2deg and the void stamp at -8deg.
 
 ## Shapes
 
@@ -133,15 +133,15 @@ Reuse what exists: `PlateHead`, `InstallPill`, `HeroTerminalDemo`, `BoundaryPlay
 
 - **Plate and index tab** (`.plate`, `.plate-no`, `PlateHead`): the plate number hangs from the section rule as a tab ruled on three sides, set in code caps and hidden from screen readers. It carries only "Plate NN", never a phrase.
 - **Buttons** (`.btn`): a 1.5px ruled rectangle in display caps, at least 2.25rem tall. Hover fills with ink and press moves down 1px. `.btn-ink` is the solid version for the header Install link and hovers to brass. `.btn-term` is the version inside the terminal.
-- **Install ticket** (`InstallPill`, `.ticket`): the primary action, with a stamped `Brew | Cargo` selector on top. The command sits on a raised paper ticket (`overflow-x: auto`) with a dashed perforation to an ink Copy stub. The stub narrows below 26rem and drops under the command below 23.5rem. Copy states are "Copy", "Copied" (green stub) and "Press ⌘C" / "Press Ctrl+C" (or "Selected — tap Copy" on touch pointers) when the clipboard is blocked, each announced through a status region.
-- **Terminal** (`.term`, `.term-bar`, `.term-body`, `.term-tab`): dark in both themes. Step tabs are stamped codes, and the selected tab inverts. Line colors are `.t-dim`, `.t-ok`, `.t-err`, `.t-warn`, `.t-brass` and `.t-cmd`. Every scripted run is labelled "Simulated run" or "Simulated output".
-- **Claim tag** (`.tag`, `.tag-row`, `.tag-key`, `.door`): the badge as a key tag, with role, holder, validity countdown, doors (SELECT ✓, WRITE ✕, ADMIN ✕, with screen-reader "no"), token and a dedicated bottom stamp slot so `Void on exit` never overlaps the token.
+- **Install ticket** (`InstallPill`, `.ticket`): the primary action, with a stamped `Brew | Cargo` selector on top and a visible `macOS & Linux` note. The command sits on a raised paper ticket (`overflow-x: auto`) with a flat right-edge `→` scroll cue when it overflows, separated by a dashed perforation from an ink Copy stub. The stub narrows below 26rem and drops under the command below 23.5rem. Copy states are "Copy", "Copied" (green stub) and "Press ⌘C" / "Press Ctrl+C" (or "Tap Copy" on touch pointers, with `--warn` stub styling) when the clipboard is blocked, each announced through a status region.
+- **Terminal** (`.term`, `.term-bar`, `.term-body`, `.term-tab`): dark in both themes. Step tabs are stamped codes, and the selected tab inverts. Line colors are `.t-dim`, `.t-ok`, `.t-err`, `.t-warn`, `.t-brass` and `.t-cmd`. Terminal Copy buttons carry `data-state` styling (`--term-ok` when copied, `--term-warn` on manual fallback). Every scripted run is labelled "Simulated run" or "Simulated output", and Replay announces "Replaying simulation" through a status region.
+- **Claim tag** (`.tag`, `.tag-row`, `.tag-key`, `.door`): the badge as a key tag, with a brass-ringed eyelet, role, holder, validity countdown, doors (SELECT ✓, WRITE ✕, ADMIN ✕, with screen-reader "no"), token and a dedicated bottom stamp slot so `Void on exit` never overlaps the token.
 - **Stamp verdicts** (`.stamp-ok`, `.stamp-warn`, `.stamp-red`, `.stamp-void`): bordered display caps that always say the verdict in words ("Refused by PostgreSQL", "Contained at exit", "Expired & swept", "Void on exit").
-- **Figures**: every drawing or demo is a `figure` with a code-caps caption, "Fig. 2a · …", numbered by plate.
+- **Figures**: every drawing or demo is a `figure` with a code-caps index prefix ("Fig. 2a ·") followed by a sentence-case caption, numbered by plate.
 - **Links** (`.link`): underline in `--rule-soft`, turning to the text color on hover.
 - **Trust line**: a paragraph between two 2px brass-wash rules, used once for the admin-login fact under the ticket.
 - **FAQ** (`.faq`): `details` with a plus mark that turns 45deg when open.
-- **Header**: a 56px sticky bar under a 1.5px rule with the wordmark, the "Cat. No." version pill (from 360px), nav from 1024px (native `<details>` jump menu below 1024px), the Install button, GitHub and the theme toggle (which rotates 180deg in dark mode with `aria-pressed`).
+- **Header**: a 56px sticky bar under a 1.5px rule with the wordmark, the "Cat. No." version pill (from 360px, with `↗` external mark), nav from 1024px (native `<details>` jump menu below 1024px including `#install`, inverted open state, Escape and outside-click dismiss), the Install button, GitHub and the theme toggle (which rotates 180deg in dark mode with static `aria-label="Dark theme"` and `aria-pressed`).
 
 ### Motion
 
@@ -152,7 +152,7 @@ One easing, `--ease-out` (cubic-bezier(0.23, 1, 0.32, 1)).
 - **Controls**: color changes take 140ms and a press takes 120ms.
 - Pause freezes every running animation, the stamp included.
 
-**The Settled State Rule.** Server render, no-JS and reduced motion show a finished run. Under reduced motion every animation becomes a 200ms opacity fade, the hero never auto-advances and the countdown stays static.
+**The Settled State Rule.** Server render, no-JS and reduced motion show a finished run. Under reduced motion every animation becomes a 200ms opacity fade with zero stagger delay, the hero never auto-advances (its transport steps manually with "Next step" / "Start over") and the countdown stays static.
 
 ## Do's and Don'ts
 

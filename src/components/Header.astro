@@ -8,13 +8,14 @@ const links = [
   { href: '#limits', label: 'Limits' },
   { href: '#faq', label: 'FAQ' },
 ];
+const mobileLinks = [{ href: '#install', label: 'Install' }, ...links];
 ---
 
 <header class="sticky top-0 z-50 w-full border-b-[1.5px] border-[var(--rule)] bg-[var(--paper)]">
   <div class="mx-auto flex h-14 max-w-[90rem] items-center justify-between gap-2 px-3 sm:px-6 lg:px-12">
-    <div class="flex min-w-0 items-center gap-2 sm:gap-5">
-      <a href="#" class="display inline-flex shrink-0 items-center gap-2 text-[1.625rem] leading-none tracking-[0.02em] normal-case">
-        <svg viewBox="0 0 28 28" width="24" height="24" fill="none" class="shrink-0" aria-hidden="true">
+    <div class="flex min-w-0 items-center gap-1.5 min-[390px]:gap-2 sm:gap-5">
+      <a href="#" class="display inline-flex shrink-0 items-center gap-1.5 text-[1.375rem] leading-none tracking-[0.02em] normal-case min-[390px]:gap-2 min-[390px]:text-[1.625rem]">
+        <svg viewBox="0 0 28 28" width="24" height="24" fill="none" class="h-5 w-5 shrink-0 min-[390px]:h-6 min-[390px]:w-6" aria-hidden="true">
           <rect x="1" y="1" width="26" height="26" class="brand-mark-plate" />
           <path d="M5.5 9.5H12.5V12.5H22.5V15.5H20V18.2H17.8V15.5H15.5V17.3H13.6V15.5H12.5V18.5H5.5V9.5Z" class="brand-mark-key" />
           <circle cx="8.8" cy="14" r="1.7" class="brand-mark-plate" />
@@ -26,9 +27,10 @@ const links = [
         target="_blank"
         rel="noreferrer"
         aria-label="Version 0.1.0 release on GitHub"
-        class="cat-pill code-caps hidden shrink-0 border-[1.5px] border-[var(--rule)] px-1.5 py-0.5 !text-[0.75rem] min-[360px]:inline-block sm:px-2 sm:py-1"
+        class="cat-pill code-caps hidden min-h-7 shrink-0 items-center gap-0.5 border-[1.5px] border-[var(--rule)] px-1.5 py-0.5 !text-[0.75rem] !tracking-[0.06em] min-[360px]:inline-flex min-[440px]:gap-1 min-[440px]:!tracking-[0.16em] sm:px-2 sm:py-1"
       >
-        <span class="hidden min-[440px]:inline">Cat. No. </span><span class="min-[440px]:hidden">v</span>0.1.0
+        <span><span class="hidden min-[440px]:inline">Cat. No. </span><span class="min-[440px]:hidden">v</span>0.1.0</span>
+        <span aria-hidden="true">↗</span>
       </a>
     </div>
 
@@ -40,7 +42,7 @@ const links = [
       ))}
     </nav>
 
-    <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
+    <div class="flex shrink-0 items-center gap-1 min-[390px]:gap-1.5 sm:gap-2">
       <a href="#install" class="btn btn-ink hidden !px-3.5 min-[520px]:inline-flex">Install</a>
       <a
         href="https://github.com/dbvalet/dbvalet"
@@ -58,13 +60,13 @@ const links = [
       </a>
       <ThemeToggle client:load />
       <details class="mobile-menu relative lg:hidden">
-        <summary class="btn header-icon-btn !px-2.5">Menu</summary>
+        <summary class="btn header-icon-btn !px-2 min-[390px]:!px-2.5">Menu</summary>
         <nav
           aria-label="Section menu"
           class="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-56 border-[1.5px] border-[var(--rule)] bg-[var(--paper-raised)]"
         >
           <ul>
-            {links.map((l) => (
+            {mobileLinks.map((l) => (
               <li class="border-b border-[var(--rule-soft)] last:border-b-0">
                 <a
                   href={l.href}
@@ -82,3 +84,21 @@ const links = [
     </div>
   </div>
 </header>
+
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('.mobile-menu');
+  if (menu) {
+    const summary = menu.querySelector('summary');
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.open) {
+        menu.open = false;
+        summary?.focus();
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (menu.open && e.target instanceof Node && !menu.contains(e.target)) {
+        menu.open = false;
+      }
+    });
+  }
+</script>
