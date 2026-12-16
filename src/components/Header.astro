@@ -3,9 +3,9 @@ import { ThemeToggle } from './ThemeToggle';
 import { VERSION, RELEASES_URL } from '../lib/release';
 
 const links = [
-  { href: '#playground', label: 'Playground' },
+  { href: '#playground', label: 'Break-ins' },
   { href: '#quickstart', label: 'Quickstart' },
-  { href: '#how-it-works', label: 'How it’s cut' },
+  { href: '#how-it-works', label: 'How it works' },
   { href: '#limits', label: 'Limits' },
   { href: '#faq', label: 'FAQ' },
 ];
@@ -30,7 +30,7 @@ const mobileLinks = [{ href: '#install', label: 'Install' }, ...links];
         aria-label={`Version ${VERSION} release on GitHub`}
         class="cat-pill code-caps hidden shrink-0 items-center gap-0.5 border-[1.5px] border-[var(--rule)] px-1.5 py-0.5 !text-[0.75rem] !tracking-[0.06em] min-[360px]:inline-flex min-[440px]:gap-1 min-[440px]:!tracking-[0.16em] sm:px-2 sm:py-1"
       >
-        <span><span class="hidden min-[440px]:inline">Cat. No. </span><span class="min-[440px]:hidden">v</span>{VERSION}</span>
+        <span>v{VERSION}</span>
         <span aria-hidden="true">↗</span>
       </a>
     </div>
