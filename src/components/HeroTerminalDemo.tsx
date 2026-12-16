@@ -30,8 +30,9 @@ const LINES: Line[] = [
 ];
 
 const MAX_TTL = 8 * 3600;
-const SETTLED_LEFT = MAX_TTL - (9 * 60 + 41);
 const DWELL_MS = 3200;
+// The stamp lands (420ms) before the run counts as finished, so Pause can still catch it.
+const STAMP_MS = 460;
 
 function clock(s: number) {
   const h = Math.floor(s / 3600);
@@ -62,7 +63,7 @@ const BITTING: [number, number][] = [
 
 function CutCopy({ runId }: { runId: number }) {
   return (
-    <svg className="block h-auto w-full" viewBox="0 0 360 112" aria-hidden="true">
+    <svg className="block h-auto w-full" viewBox="0 8 360 104" aria-hidden="true">
       {/* string from the bow to the tag's eyelet */}
       <path d="M51 66 C 58 104, 150 86, 180 112" fill="none" stroke="var(--ink)" strokeWidth="1.4" />
       <g transform="rotate(-9 150 50)">
@@ -98,17 +99,20 @@ export function HeroTerminalDemo() {
   const [step, setStep] = useState<Step>(4);
   const [live, setLive] = useState(false);
   const [playing, setPlaying] = useState(false);
-  const [left, setLeft] = useState(SETTLED_LEFT);
+  const [paused, setPaused] = useState(false);
+  const [left, setLeft] = useState(MAX_TTL);
   const [runId, setRunId] = useState(0);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const reduced = useRef(true);
 
   const start = () => {
     setRunId((r) => r + 1);
-    setLeft(MAX_TTL - 2);
+    setLeft(MAX_TTL);
     setStep(1);
     setLive(true);
-    setPlaying(true);
+    setPaused(false);
+    // Under reduced motion steps change only when the visitor asks.
+    setPlaying(!reduced.current);
   };
 
   useEffect(() => {
@@ -118,23 +122,24 @@ export function HeroTerminalDemo() {
 
   useEffect(() => {
     if (!playing) return;
-    if (step === 4) {
-      setPlaying(false);
-      return;
-    }
-    const t = window.setTimeout(() => setStep((s) => (s + 1) as Step), DWELL_MS);
+    const t =
+      step === 4
+        ? window.setTimeout(() => setPlaying(false), STAMP_MS)
+        : window.setTimeout(() => setStep((s) => (s + 1) as Step), DWELL_MS);
     return () => window.clearTimeout(t);
   }, [playing, step]);
 
-  // The countdown is static under reduced motion and after exit.
+  // The clock runs from hand-over (when the token exists) until exit; static under reduced motion.
   useEffect(() => {
-    if (reduced.current || !live || step === 4) return;
+    if (reduced.current || !live || paused || step === 1 || step === 4) return;
     const t = window.setInterval(() => setLeft((s) => Math.max(0, s - 1)), 1000);
     return () => window.clearInterval(t);
-  }, [live, step]);
+  }, [live, paused, step]);
 
   const select = (n: Step, focus = false) => {
     setPlaying(false);
+    setPaused(false);
+    setLive(true);
     setStep(n);
     if (focus) tabRefs.current[n - 1]?.focus();
   };
@@ -152,16 +157,23 @@ export function HeroTerminalDemo() {
     select(next[e.key], true);
   };
 
-  const done = !playing && step === 4;
+  const done = !playing && !paused && step === 4;
+  const toggle = () => {
+    if (done) return start();
+    setPaused(playing);
+    setPlaying(!playing);
+  };
   const shown = LINES.filter((l) => l.step <= step);
   const caption = STEPS[step - 1].caption;
-  const attrs = { 'data-step': step, 'data-live': live ? '' : undefined };
+  const attrs = { 'data-step': step, 'data-live': live ? '' : undefined, 'data-paused': paused ? '' : undefined };
+  // Ink-in order within a step: 50ms apart.
+  const at = (i: number) => ({ '--i': i }) as React.CSSProperties;
 
   return (
     <>
       <figure className="bench hero-tag" {...attrs}>
         <CutCopy runId={runId} />
-        <div className="tag -mt-1 rotate-[2.5deg]">
+        <div className="tag -mt-3 rotate-[2.5deg]">
           <span
             className="absolute -top-[11px] left-1/2 h-5 w-5 -translate-x-1/2 rounded-full border-[2.5px] border-[var(--tag-ink)] bg-[var(--paper)]"
             aria-hidden="true"
@@ -170,27 +182,37 @@ export function HeroTerminalDemo() {
             <span className="display text-[2.75rem] leading-none">Reader</span>
             <span className="tag-key pb-1.5 text-right">Valet key · app</span>
           </div>
-          <dl>
+          <dl key={runId}>
             <div className="tag-row grid grid-cols-2 gap-3">
               <div>
                 <dt className="tag-key">Holder</dt>
-                <dd className="mono fill-in text-xl font-semibold">claude</dd>
+                <dd className="mono fill-in text-xl font-semibold" style={at(0)}>
+                  claude
+                </dd>
               </div>
               <div>
-                <dt className="tag-key">Stops working in</dt>
-                <dd className="mono tabular fill-in text-xl font-semibold">{clock(left)}</dd>
+                <dt className="tag-key">{step === 4 ? 'Stopped at exit' : 'Stops working in'}</dt>
+                <dd className="mono tabular fill-in text-xl font-semibold" style={at(1)}>
+                  {step === 1 ? (
+                    <span className="text-[var(--tag-muted)]">not yet</span>
+                  ) : step === 4 ? (
+                    <span className="text-[var(--tag-red)]">0:00:00</span>
+                  ) : (
+                    clock(left)
+                  )}
+                </dd>
               </div>
             </div>
             <div className="tag-row">
               <dt className="tag-key">Opens</dt>
               <dd className="mt-1.5 flex gap-2">
-                <span className="door door-yes fill-in">
+                <span className="door door-yes fill-in" style={at(2)}>
                   SELECT <Check />
                 </span>
-                <span className="door door-no fill-in">
+                <span className="door door-no fill-in" style={at(3)}>
                   <span className="sr-only">no </span>WRITE <Cross />
                 </span>
-                <span className="door door-no fill-in">
+                <span className="door door-no fill-in" style={at(4)}>
                   <span className="sr-only">no </span>ADMIN <Cross />
                 </span>
               </dd>
@@ -245,7 +267,7 @@ export function HeroTerminalDemo() {
           <button
             type="button"
             className="btn btn-term !min-h-8 !text-[0.8125rem]"
-            onClick={() => (done ? start() : setPlaying((p) => !p))}
+            onClick={toggle}
           >
             {done ? 'Run again' : playing ? 'Pause' : 'Play'}
           </button>
@@ -258,7 +280,12 @@ export function HeroTerminalDemo() {
           className="term-body min-h-[17.5rem]"
         >
           {shown.map((l, i) => (
-            <div key={i} className={`${l.cls ?? ''} ${l.step === step ? 'fill-in' : ''}`} data-from={l.step > 1 ? l.step : undefined}>
+            <div
+              key={`${runId}-${i}`}
+              className={`${l.cls ?? ''} ${l.step === step ? 'fill-in' : ''}`}
+              style={at(i - shown.findIndex((x) => x.step === step))}
+              data-from={l.step > 1 ? l.step : undefined}
+            >
               {l.text}
             </div>
           ))}

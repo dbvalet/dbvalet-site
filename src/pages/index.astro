@@ -23,17 +23,18 @@ const masterKey =
     <section aria-labelledby="hero-title" class="mx-auto max-w-[90rem]">
       <div class="hero-grid">
         <div class="hero-plate">
-          <div class="hero-head runhead code-caps" aria-hidden="true">
-            <span>Plate 01</span>
-            <span>Valet key, reader profile</span>
-          </div>
+          <p class="hero-head plate-no code-caps" aria-hidden="true">Plate 01</p>
           <h1 id="hero-title" class="hero-h1 display h-hero">
-            A valet key to your <span class="brass-text">PostgreSQL</span> for AI coding agents.
+            A valet key to your <span class="brass-text">PostgreSQL</span>, for AI coding agents.
           </h1>
+          <p class="hero-lede lede">
+            Hand Claude Code, Codex, Grok Build or any command a temporary PostgreSQL login behind a local proxy. The agent never gets a real password, and the login is dropped when the command exits.
+          </p>
+
           <div id="install" class="hero-install flex flex-col gap-3">
             <InstallPill client:load />
             <p class="text-[0.875rem] leading-relaxed text-[var(--muted)]">
-              or <code class="mono break-all text-[var(--ink-2)]">cargo install --locked --git https://github.com/dbvalet/dbvalet</code>{' '}
+              or <code class="mono text-[var(--ink-2)]">cargo install --locked --git https:/<wbr />/<wbr />github.com/<wbr />dbvalet/<wbr />dbvalet</code>{' '}
               · <a class="link" href="https://github.com/dbvalet/dbvalet/releases" target="_blank" rel="noreferrer">prebuilt archives</a>
             </p>
             <p class="mt-1 max-w-[34rem] border-y-2 border-[var(--brass-wash)] py-2.5 text-[0.9375rem] leading-relaxed text-[var(--ink-2)]">
@@ -41,9 +42,6 @@ const masterKey =
               <a class="link whitespace-nowrap text-[var(--ink)]" href="#admin-login">What it does with that login</a>
             </p>
           </div>
-          <p class="hero-lede lede">
-            Hand Claude Code, Codex, Grok Build or any command a temporary PostgreSQL login behind a local proxy. The agent never gets a real password, and the login is dropped when the command exits.
-          </p>
         </div>
 
         <figure class="hero-master">
@@ -72,7 +70,7 @@ const masterKey =
 
     <section id="playground" aria-labelledby="playground-title" class="plate">
       <div class="mx-auto max-w-[90rem] px-4 sm:px-6 lg:px-12">
-        <PlateHead num="02" name="What this key opens" id="playground-title" title="Try to break it.">
+        <PlateHead num="02" id="playground-title" title="Try to break it.">
           <p class="lede mt-5">
             Three things an agent might try with the reader key, and what answers each one: PostgreSQL’s grants, or dbvalet’s teardown.
           </p>
@@ -83,7 +81,7 @@ const masterKey =
 
     <section id="quickstart" aria-labelledby="quickstart-title" class="plate">
       <div class="mx-auto max-w-[90rem] px-4 sm:px-6 lg:px-12">
-        <PlateHead num="03" name="Quickstart" id="quickstart-title" title="Three commands after install.">
+        <PlateHead num="03" id="quickstart-title" title="Three commands after install.">
           <p class="lede mt-5">
             You need PostgreSQL 15 or later, a login that is a superuser or has CREATEROLE, and your project’s Git repository as the current directory.
           </p>

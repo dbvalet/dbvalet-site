@@ -118,7 +118,7 @@ a {
   }
 
   .h-hero {
-    font-size: clamp(2.5rem, 4.6vw, 4.25rem);
+    font-size: clamp(2.25rem, 4.6vw, 4.25rem);
   }
 
   .h-plate {
@@ -186,10 +186,14 @@ a {
     padding-block: 4.5rem 5rem;
   }
 
-  .runhead {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
+  /* Plate number: an index tab hanging from the section rule, not a label over the heading */
+  .plate-no {
+    display: inline-block;
+    margin-top: -4.5rem;
+    margin-bottom: 3.5rem;
+    padding: 0.3rem 0.625rem 0.25rem;
+    border: 1.5px solid var(--rule);
+    border-top: 0;
     color: var(--muted);
   }
 
@@ -216,9 +220,11 @@ a {
       transform 120ms var(--ease-out);
   }
 
-  .btn:hover {
-    background: var(--ink);
-    color: var(--paper);
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover {
+      background: var(--ink);
+      color: var(--paper);
+    }
   }
 
   .btn:active {
@@ -231,9 +237,11 @@ a {
     border-color: var(--ink);
   }
 
-  .btn-ink:hover {
-    background: var(--brass);
-    border-color: var(--brass);
+  @media (hover: hover) and (pointer: fine) {
+    .btn-ink:hover {
+      background: var(--brass);
+      border-color: var(--brass);
+    }
   }
 
   .btn-term {
@@ -241,9 +249,11 @@ a {
     color: var(--term-text);
   }
 
-  .btn-term:hover {
-    background: var(--term-text);
-    color: var(--term-bg);
+  @media (hover: hover) and (pointer: fine) {
+    .btn-term:hover {
+      background: var(--term-text);
+      color: var(--term-bg);
+    }
   }
 
   .btn-term:focus-visible,
@@ -257,21 +267,23 @@ a {
     transition: text-decoration-color 140ms var(--ease-out);
   }
 
-  .link:hover {
-    text-decoration-color: currentColor;
+  @media (hover: hover) and (pointer: fine) {
+    .link:hover {
+      text-decoration-color: currentColor;
+    }
   }
 
   /* Plate 01: the plate on the left, the bench on the right; on a phone the claim tag sits under the H1 */
   .hero-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "head" "h1" "tag" "install" "lede" "master" "term";
-    gap: 1.5rem;
+    grid-template-areas: "head" "h1" "lede" "tag" "install" "master" "term";
+    gap: 0.875rem;
     padding: 1.5rem 1rem 3.5rem;
   }
 
   .hero-plate { display: contents; }
-  .hero-head { grid-area: head; }
+  .hero-head { grid-area: head; justify-self: start; align-self: start; margin-top: -1.5rem; margin-bottom: 0; }
   .hero-h1 { grid-area: h1; }
   .hero-install { grid-area: install; }
   .hero-lede { grid-area: lede; }
@@ -279,8 +291,15 @@ a {
   .hero-tag { grid-area: tag; width: min(100%, 22rem); justify-self: center; }
   .hero-term { grid-area: term; min-width: 0; }
 
+  /* On a phone the lede, tag and ticket share the first screen */
+  @media (max-width: 639px) {
+    .hero-lede { font-size: 0.9375rem; line-height: 1.5; }
+    .hero-tag .tag-row { padding-block: 0.5rem; }
+    .hero-tag figcaption { margin-top: 0.875rem; }
+  }
+
   @media (min-width: 640px) {
-    .hero-grid { padding-inline: 1.5rem; }
+    .hero-grid { padding-inline: 1.5rem; gap: 1.5rem; }
   }
 
   @media (min-width: 1024px) {
@@ -300,8 +319,7 @@ a {
       padding: 2.5rem 2.5rem 3.5rem 3rem;
       border-right: 1.5px solid var(--rule);
     }
-    .hero-lede { order: 3; }
-    .hero-install { order: 4; }
+    .hero-head { margin-top: -2.5rem; margin-bottom: 0.75rem; }
     .hero-master { padding-top: 2.5rem; align-self: start; }
     .hero-tag { width: auto; padding-top: 2rem; align-self: start; }
     .hero-term { align-self: start; margin-bottom: 3rem; }
@@ -311,12 +329,17 @@ a {
     .hero-grid { grid-template-areas: "plate master tag" "plate term tag"; }
   }
 
-  /* Install ticket: a counter ticket with a perforated stub */
+  /* Install ticket: a counter ticket with a perforated stub. The command never wraps:
+     the stub narrows, then drops below the command when the ticket gets narrow. */
+  .ticket-wrap {
+    container-type: inline-size;
+    max-width: 34rem;
+  }
+
   .ticket {
     position: relative;
     display: flex;
     align-items: stretch;
-    max-width: 34rem;
     border: 2px solid var(--rule);
     background: var(--paper-raised);
   }
@@ -333,16 +356,16 @@ a {
 
   .ticket-cmd code {
     font-size: 0.875rem;
-    overflow-wrap: break-word;
+    white-space: nowrap;
     color: var(--ink);
   }
 
   .ticket-copy {
     position: relative;
     flex: none;
-    min-width: 5.5rem;
+    min-width: 6.5rem;
     min-height: 3.25rem;
-    padding: 0 1rem;
+    padding: 0 1.25rem;
     border-left: 2px dashed var(--rule);
     background: var(--ink);
     color: var(--paper);
@@ -355,12 +378,21 @@ a {
     transition: background-color 140ms var(--ease-out);
   }
 
-  @media (min-width: 640px) {
-    .ticket-copy { min-width: 6.5rem; padding: 0 1.25rem; }
+  @container (max-width: 26rem) {
+    .ticket-cmd { padding-inline: 0.75rem; }
+    .ticket-cmd code { font-size: 0.8125rem; }
+    .ticket-copy { min-width: 4.5rem; padding: 0 0.75rem; }
   }
 
-  .ticket-copy:hover {
-    background: var(--brass);
+  @container (max-width: 22rem) {
+    .ticket { flex-direction: column; }
+    .ticket-copy { min-height: 2.75rem; border-left: 0; border-top: 2px dashed var(--rule); }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ticket-copy:hover {
+      background: var(--brass);
+    }
   }
 
   .ticket-copy:focus-visible {
@@ -421,8 +453,10 @@ a {
     cursor: pointer;
   }
 
-  .term-tab:hover {
-    color: var(--term-text);
+  @media (hover: hover) and (pointer: fine) {
+    .term-tab:hover {
+      color: var(--term-text);
+    }
   }
 
   .term-tab[aria-selected="true"] {
@@ -498,8 +532,12 @@ a {
 
   /* Signature moment: the copy is cut, the tag fills, the run voids it */
   @keyframes notch-cut {
-    from { transform: scaleY(0); }
-    to { transform: scaleY(1); }
+    from { clip-path: inset(0 0 100% 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+
+  @keyframes fade {
+    from { opacity: 0; }
   }
 
   @keyframes ink-in {
@@ -519,17 +557,18 @@ a {
     100% { opacity: 1; transform: rotate(-2deg) scale(1); }
   }
 
-  .notch {
-    transform-box: fill-box;
-    transform-origin: 50% 0;
-  }
-
   .bench[data-live][data-step="1"] .notch {
     animation: notch-cut 260ms var(--ease-out) both;
   }
 
   .bench[data-live] .fill-in {
     animation: ink-in 320ms var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 50ms);
+  }
+
+  /* Pause freezes whatever is mid-draw, the stamp included */
+  .bench[data-paused] * {
+    animation-play-state: paused !important;
   }
 
   .bench[data-live] .stamp-void {
@@ -577,15 +616,23 @@ a {
   }
 }
 
+/* Reduced motion: opacity fades only, no transforms; the hero never auto-advances (see HeroTerminalDemo). */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  .bench[data-live] .fill-in,
+  .bench[data-live] .stamp-void,
+  .bench[data-live][data-step="1"] .notch,
+  .replay .play-in,
+  .replay .stamp {
+    animation-name: fade;
+    animation-duration: 200ms;
+  }
+  .btn:active {
+    transform: none;
+  }
+  .faq-mark {
+    transition: none;
   }
 }

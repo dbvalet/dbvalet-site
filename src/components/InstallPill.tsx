@@ -11,20 +11,14 @@ export function InstallPill({ command = 'brew install dbvalet/tap/dbvalet' }: In
   const commandRef = useRef<HTMLElement>(null);
 
   return (
+    <div className="ticket-wrap">
     <div className="ticket">
       <div className="ticket-cmd">
         <span className="code-caps !text-[0.6875rem] text-[var(--muted)]" aria-hidden="true">
           Install · macOS &amp; Linux
         </span>
         <code ref={commandRef} className="mono">
-          {/* allow line breaks after slashes, never inside a word */}
-          {command.split('/').map((part, i) => (
-            <span key={i}>
-              {i > 0 && <wbr />}
-              {i > 0 ? '/' : ''}
-              {part}
-            </span>
-          ))}
+          {command}
         </code>
       </div>
       <button
@@ -39,6 +33,7 @@ export function InstallPill({ command = 'brew install dbvalet/tap/dbvalet' }: In
       <span role="status" className="sr-only">
         {status}
       </span>
+    </div>
     </div>
   );
 }
