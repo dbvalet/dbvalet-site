@@ -1,0 +1,18 @@
+{
+  "detector": {
+    "ignoreRules": [
+      "cream-palette",
+      "hero-eyebrow-chip",
+      "hover-layout-shift"
+    ],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "geist mono",
+        "createdAt": "2026-12-16T16:53:28.419Z",
+        "reason": "Self-hosted monospace code font per DESIGN.md"
+      }
+    ]
+  }
+}
