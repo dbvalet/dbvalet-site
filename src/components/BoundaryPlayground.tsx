@@ -131,11 +131,11 @@ export function BoundaryPlayground() {
           <div className="max-w-2xl">
             <p className="eyebrow">02 / Try to break it</p>
             <h2 className="display-section mt-3 text-3xl font-medium tracking-tight text-[var(--text-primary)] sm:text-4xl">
-              Test what happens when things go wrong.{' '}
-              <span className="text-[var(--text-muted)]">
-                Pick a real mishap to inspect the exact terminal and PostgreSQL response.
-              </span>
+              Test what happens when things go wrong.
             </h2>
+            <p className="mt-4 text-base leading-relaxed text-pretty text-[var(--text-muted)]">
+              Pick a real mishap to inspect the exact terminal and PostgreSQL response.
+            </p>
           </div>
 
           <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-12">

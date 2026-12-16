@@ -49,11 +49,11 @@ export function ArchitectureRail() {
             <div className="max-w-2xl">
               <p className="eyebrow">04 / How the boundary works</p>
               <h2 className="display-section mt-3 text-3xl font-medium tracking-tight text-[var(--text-primary)] sm:text-4xl">
-                Three hops, one hard wall.{' '}
-                <span className="text-[var(--text-muted)]">
-                  The master key stays behind the loopback proxy and never crosses into the agent process.
-                </span>
+                Three hops, one hard wall.
               </h2>
+              <p className="mt-4 text-base leading-relaxed text-pretty text-[var(--text-muted)]">
+                The master key stays behind the loopback proxy and never crosses into the agent process.
+              </p>
             </div>
 
             {/* Wire inspector selector */}

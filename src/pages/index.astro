@@ -82,7 +82,7 @@ const pgVersions = ['15', '16', '17', '18', '19'];
             >prebuilt binaries</a>
           </p>
 
-          <p class="mx-auto mt-3 max-w-xl text-xs leading-relaxed text-[var(--text-muted)]">
+          <p class="mx-auto mt-3 max-w-xl text-xs leading-relaxed text-balance text-[var(--text-muted)]">
             <a href="#security" class="underline underline-offset-2 hover:text-[var(--text-primary)]">Read-only by default through PostgreSQL grants. Needs an admin login that is a superuser or has CREATEROLE, kept in your OS keychain. Try it on staging first.</a>
           </p>
         </div>
@@ -161,11 +161,11 @@ const pgVersions = ['15', '16', '17', '18', '19'];
           <h2 class="display-section mt-3 text-3xl font-medium tracking-tight text-[var(--text-primary)] sm:text-4xl">
             Clear guarantees, honest boundaries.
           </h2>
-          <p class="mt-4 text-base leading-relaxed text-[var(--text-muted)]">
+          <p class="mt-4 text-base leading-relaxed text-pretty text-[var(--text-muted)]">
             Toggle the fail-closed rules or trigger a crash sweep to see what dbvalet enforces. Every run leaves a redacted local trail.
           </p>
         </div>
-        <div class="mt-10 space-y-5">
+        <div class="mt-10 grid gap-5">
           <SecurityBento client:visible />
           <FeatureBento client:visible />
         </div>

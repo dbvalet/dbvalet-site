@@ -187,7 +187,7 @@ export function SecurityBento() {
                     Crash recovery &amp; rolling TTL
                   </h3>
                   <span className="rounded-full bg-[var(--bg-surface-2)] px-2.5 py-0.5 font-mono-code text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                    flock ledger
+                    Cleans up after crashes
                   </span>
                 </div>
                 <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">

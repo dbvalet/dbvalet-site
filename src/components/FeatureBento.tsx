@@ -149,7 +149,7 @@ export function FeatureBento() {
                   <div>
                     <div className="flex items-center gap-2">
                       <h3 className="text-base font-medium text-[var(--text-primary)]">
-                        Local SQL audit log &amp; redaction
+                        Local SQL run log &amp; redaction
                       </h3>
                       <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 font-mono-code text-[10px] text-[var(--accent-bright)]">
                         dbvalet log
