@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion, useInView } from 'motion/react';
 import { Check, Copy, Play } from 'lucide-react';
+import { useCopy } from '../lib/useCopy';
 import { SpotlightCard } from './SpotlightCard';
 
 interface Step {
@@ -71,7 +72,9 @@ export function QuickstartSection() {
 
   // Default to Step 02 (the 8 doctor checks) so visitors immediately see the real output & scroll cascade
   const [activeId, setActiveId] = useState<string>('doctor');
-  const [copied, setCopied] = useState(false);
+  const { state: copyState, shortcut, status, copy, reset: resetCopy } = useCopy();
+  const commandRef = useRef<HTMLElement>(null);
+  const copied = copyState === 'copied';
   const [replayNonce, setReplayNonce] = useState(0);
 
   useEffect(() => {
@@ -84,20 +87,11 @@ export function QuickstartSection() {
 
   const selectStep = (id: string) => {
     setActiveId(id);
-    setCopied(false);
+    resetCopy();
     setReplayNonce((n) => n + 1);
   };
 
-  const handleCopy = async () => {
-    if (!navigator.clipboard?.writeText) return;
-    try {
-      await navigator.clipboard.writeText(active.command);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
-    } catch {
-      // Ignore clipboard permission errors.
-    }
-  };
+  const handleCopy = () => copy(active.command, commandRef.current);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -179,7 +173,7 @@ export function QuickstartSection() {
                   className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-3.5"
                   style={{ backgroundColor: 'var(--bg-terminal-bar)' }}
                 >
-                  <code className="overflow-x-auto font-mono-code text-[13px] text-white">
+                  <code ref={commandRef} className="overflow-x-auto font-mono-code text-[13px] text-white">
                     <span className="mr-2 select-none text-emerald-400">$</span>
                     {active.command}
                   </code>
@@ -206,6 +200,8 @@ export function QuickstartSection() {
                           <Check className="h-3 w-3 text-emerald-400" aria-hidden="true" />
                           <span className="text-emerald-400">Copied</span>
                         </>
+                      ) : copyState === 'manual' ? (
+                        <span>Press {shortcut}</span>
                       ) : (
                         <>
                           <Copy className="h-3 w-3" aria-hidden="true" />
@@ -213,6 +209,7 @@ export function QuickstartSection() {
                         </>
                       )}
                     </button>
+                    <span role="status" className="sr-only">{status}</span>
                   </div>
                 </div>
 

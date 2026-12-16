@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import {
   ArrowRight,
@@ -10,6 +10,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import { ClaudeIcon, CodexIcon, GrokBuildIcon } from './EcosystemIcons';
+import { useCopy } from '../lib/useCopy';
 import { SpotlightCard } from './SpotlightCard';
 
 interface RunEntry {
@@ -133,21 +134,14 @@ export function FeatureBento() {
   const [selectedRunId, setSelectedRunId] = useState(RUNS[0].id);
   const [noSqlLog, setNoSqlLog] = useState(false);
   const [selectedSignalId, setSelectedSignalId] = useState(SIGNALS[0].id);
-  const [copiedAttest, setCopiedAttest] = useState(false);
+  const { state: attestState, shortcut, status, copy } = useCopy();
+  const attestRef = useRef<HTMLElement>(null);
+  const copiedAttest = attestState === 'copied';
 
   const activeRun = RUNS.find((r) => r.id === selectedRunId) ?? RUNS[0];
   const activeSignal = SIGNALS.find((s) => s.id === selectedSignalId) ?? SIGNALS[0];
 
-  const copyAttest = async () => {
-    if (!navigator.clipboard?.writeText) return;
-    try {
-      await navigator.clipboard.writeText(ATTEST_CMD);
-      setCopiedAttest(true);
-      window.setTimeout(() => setCopiedAttest(false), 1600);
-    } catch {
-      // Ignore clipboard errors.
-    }
-  };
+  const copyAttest = () => copy(ATTEST_CMD, attestRef.current);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -437,7 +431,7 @@ export function FeatureBento() {
               </div>
 
               <div className="mt-4 flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-[var(--bg-terminal)] px-3.5 py-2.5">
-                <code className="overflow-x-auto font-mono-code text-[11.5px] text-zinc-200">
+                <code ref={attestRef} className="overflow-x-auto font-mono-code text-[11.5px] text-zinc-200">
                   <span className="mr-2 select-none text-emerald-400">$</span>
                   {ATTEST_CMD}
                 </code>
@@ -452,6 +446,8 @@ export function FeatureBento() {
                       <Check className="h-3 w-3 text-emerald-400" aria-hidden="true" />
                       <span className="text-emerald-400">Copied</span>
                     </>
+                  ) : attestState === 'manual' ? (
+                    <span>Press {shortcut}</span>
                   ) : (
                     <>
                       <Copy className="h-3 w-3" aria-hidden="true" />
@@ -459,6 +455,7 @@ export function FeatureBento() {
                     </>
                   )}
                 </button>
+                <span role="status" className="sr-only">{status}</span>
               </div>
             </SpotlightCard>
           </div>
