@@ -31,7 +31,7 @@ The agent never gets a real password. It connects through a local proxy with a p
 - **Admin login.** dbvalet needs an admin login that is a superuser or has CREATEROLE. It uses that login only to create and drop the temporary role, and never passes it to the agent. Say this plainly near the install, and recommend staging first.
 - **What it doesn't defend against.** A hostile process running as the same OS user. It is not a SQL firewall.
 - **Supabase.** The shared pooler is unsupported.
-- **Version and users.** The current version is v0.1.0, and nobody uses it yet.
+- **Version and users.** The current version is v0.2.0 (released 2026-12-08; `dbvalet setup` arrived in it), and nobody uses it yet.
 
 ## Brand Commitments
 

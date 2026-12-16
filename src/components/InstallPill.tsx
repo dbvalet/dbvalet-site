@@ -102,6 +102,12 @@ export function InstallPill() {
           {status}
         </span>
       </div>
+      {method === 'cargo' && (
+        <p className="mt-2 text-[0.8125rem] leading-relaxed text-[var(--muted)]">
+          On Linux, install the D-Bus headers first:{' '}
+          <code className="mono text-[var(--ink-2)]">sudo apt install libdbus-1-dev pkg-config</code>
+        </p>
+      )}
       <noscript>
         <p className="mt-2 text-[0.8125rem] text-[var(--muted)]">
           Or with Cargo:{' '}

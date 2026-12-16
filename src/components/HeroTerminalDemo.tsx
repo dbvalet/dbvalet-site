@@ -185,7 +185,9 @@ export function HeroTerminalDemo() {
     setPlaying(!playing);
   };
   const transportLabel = isReduced
-    ? step === 4
+    ? !live
+      ? 'Step through'
+      : step === 4
       ? 'Start over'
       : 'Next step'
     : done
@@ -221,7 +223,7 @@ export function HeroTerminalDemo() {
                 </dd>
               </div>
               <div>
-                <dt className="tag-key">{step === 4 ? 'Stopped at exit' : 'Stops working in'}</dt>
+                <dt className="tag-key">{step === 4 ? 'Stopped at exit' : 'Max run time left'}</dt>
                 <dd className="mono tabular fill-in text-xl font-semibold" style={at(1)}>
                   {step === 1 ? (
                     <span className="text-[var(--tag-muted)]">not yet</span>
