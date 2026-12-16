@@ -101,6 +101,12 @@ body {
   outline-offset: 3px;
 }
 
+/* on the dark terminals the ring flips to the terminal's text colour (unlayered, like the base ring) */
+.btn-term:focus-visible,
+.term :focus-visible {
+  outline-color: var(--term-text);
+}
+
 /* the selected Quickstart step is ink-filled, so its ring sits inside, in paper */
 .qs-step[aria-selected="true"]:focus-visible {
   outline-color: var(--paper);
@@ -313,11 +319,6 @@ a {
     background: var(--term-warn);
     border-color: var(--term-warn);
     color: var(--term-bg);
-  }
-
-  .btn-term:focus-visible,
-  .term :focus-visible {
-    outline-color: var(--term-text);
   }
 
   .link {
