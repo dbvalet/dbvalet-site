@@ -158,6 +158,11 @@ a {
     line-height: 1.08;
   }
 
+  /* In the 40% plate column the H1 would set in five lines and push the ticket below a laptop's first screen */
+  @media (min-width: 1280px) {
+    .h-hero { font-size: clamp(2.25rem, 3.9vw, 3.75rem); }
+  }
+
   .h-plate {
     font-size: clamp(2.25rem, 4.6vw, 3.75rem);
     line-height: 1.04;

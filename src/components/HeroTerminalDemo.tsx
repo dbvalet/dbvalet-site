@@ -212,9 +212,7 @@ export function HeroTerminalDemo() {
     setPlaying(!playing);
   };
   const transportLabel = isReduced
-    ? !live
-      ? 'Step through'
-      : step === 4
+    ? step === 4
       ? 'Start over'
       : 'Next step'
     : done

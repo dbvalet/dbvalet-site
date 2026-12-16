@@ -95,7 +95,7 @@ Ink on paper, with brass for the cut copy, steel for the master and one stamp re
 All three are self-hosted Latin subsets under OFL-1.1. Hierarchy comes from scale and weight, not color.
 
 ### Hierarchy
-- **Hero** (`.display .h-hero`; 800, clamp(2.25rem, 4.6vw, 4.25rem), line-height 1.08, tracking 0.01em, balanced): the H1 only. The taller line-height leaves room for the comma after "PostgreSQL".
+- **Hero** (`.display .h-hero`; 800, clamp(2.25rem, 4.6vw, 4.25rem), and clamp(2.25rem, 3.9vw, 3.75rem) from 1280px so it sets in 3–4 lines and the ticket stays on a laptop's first screen, line-height 1.08, tracking 0.01em, balanced): the H1 only. The taller line-height leaves room for the comma after "PostgreSQL".
 - **Plate heading** (`.display .h-plate`; 800, clamp(2.25rem, 4.6vw, 3.75rem), line-height 1.04, max 18ch): every H2, through `PlateHead`.
 - **Figure title** (`.display .h-fig`; 800, 1.75rem, line-height 1): H3 inside figures.
 - **Code caps** (`.code-caps`; 700, 0.8125rem, tracking 0.16em, uppercase): plate numbers, figure index prefixes, step codes and footer marks. `.tag-key` is its smaller tag version (0.75rem, tracking 0.2em).
@@ -141,7 +141,7 @@ Reuse what exists: `PlateHead`, `InstallPill`, `HeroTerminalDemo`, `BoundaryPlay
 - **Links** (`.link`): underline in `--rule-soft`, turning to the text color on hover.
 - **Trust line**: a paragraph between two 2px brass-wash rules, used once for the admin-login fact under the ticket.
 - **FAQ** (`.faq`): `details` with a plus mark that turns 45deg when open.
-- **Header**: a 56px sticky bar under a 1.5px rule with the wordmark, the version pill (`v0.2.0` from `src/lib/release.ts`, from 420px so it never collides with Install, with `↗` external mark), nav from 1024px with plain labels (Break-ins, Quickstart, How it works, Limits, FAQ; the metaphor stays in the plate headings) (native `<details>` jump menu below 1024px including `#install`, inverted open state, Escape and outside-click dismiss), the Install button, GitHub and the theme toggle (which rotates 180deg in dark mode with static `aria-label="Dark theme"` and `aria-pressed`).
+- **Header**: a 56px sticky bar under a 1.5px rule with the wordmark, the version pill (`v0.2.0` from `src/lib/release.ts`, from 420px so it never collides with Install, with `↗` external mark), nav from 1024px with plain labels (Break-ins, Quickstart, How it works, Works with, Limits, FAQ; the metaphor stays in the plate headings) (native `<details>` jump menu below 1024px including `#install`, inverted open state, Escape and outside-click dismiss), the Install button, GitHub and the theme toggle (which rotates 180deg in dark mode with static `aria-label="Dark theme"` and `aria-pressed`).
 
 ### Motion
 

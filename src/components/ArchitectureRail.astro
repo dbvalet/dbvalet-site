@@ -10,7 +10,7 @@ const stations = [
   {
     fig: '4b',
     name: 'Temporary role',
-    text: 'A new login for this run joins dbvalet_reader. Its password is kept valid 15 minutes ahead and moved forward every 5 minutes, up to max_ttl.',
+    text: 'A new PostgreSQL login for this run joins dbvalet_reader. Its password is kept valid 15 minutes ahead and moved forward every 5 minutes, up to max_ttl.',
   },
   {
     fig: '4c',
@@ -20,7 +20,7 @@ const stations = [
 ];
 const links: { label: string; dir: 'forward' | 'back' }[] = [
   { label: 'creates, later drops', dir: 'forward' },
-  { label: 'signs in to PG over TLS', dir: 'back' },
+  { label: 'signs in to PostgreSQL over TLS', dir: 'back' },
   { label: 'sends per-run token', dir: 'back' },
 ];
 ---

@@ -55,6 +55,9 @@ import PlateHead from './PlateHead.astro';
           <p class="max-w-[58ch]">
             Only through a role you set up for it. Create a group role with <code class="mono">NOLOGIN</code>, give it the grants you want the agent to have, and add it to <code class="mono">dbvalet.toml</code> as <code class="mono">writer = {'{'} member_of = "app_writer", read_only = false {'}'}</code>. <code class="mono">doctor</code> fails, and <code class="mono">run</code> refuses, a group role that is or belongs to a superuser, a role with <code class="mono">CREATEROLE</code>, <code class="mono">BYPASSRLS</code> or <code class="mono">REPLICATION</code>, or a built-in <code class="mono">pg_*</code> role. Start it with <code class="mono">dbvalet run --role writer -- claude</code>.
           </p>
+          <p class="mt-3 max-w-[58ch]">
+            A known issue (<a class="link text-[var(--ink)]" href="https://github.com/dbvalet/dbvalet/issues/98" target="_blank" rel="noreferrer">#98</a>): a write run can <code class="mono">SET ROLE</code> to another role its group holds <code class="mono">SET</code> on, and teardown won’t hand back objects it creates as that role. The temporary login is still dropped.
+          </p>
         </div>
       </details>
 
