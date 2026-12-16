@@ -26,10 +26,16 @@ const NON_CLAIMS = [
   'PostgreSQL 14 (EOL) is refused; Supabase shared pooler (Supavisor) is unsupported in v0.1.',
 ];
 
+const NON_CLAIM_LINKS = [
+  { label: 'SECURITY.md', href: 'https://github.com/dbvalet/dbvalet/blob/main/SECURITY.md' },
+  { label: 'Source', href: 'https://github.com/dbvalet/dbvalet' },
+  { label: 'Report a vulnerability', href: 'https://github.com/dbvalet/dbvalet/security' },
+];
+
 const PROOF_TILES = [
   { label: 'License', value: 'Apache-2.0' },
   { label: 'Memory safety', value: 'unsafe_code = "forbid"' },
-  { label: 'Telemetry', value: 'Zero outbound calls' },
+  { label: 'Telemetry', value: 'No telemetry' },
   { label: 'Release binaries', value: 'SLSA attested' },
 ];
 
@@ -89,20 +95,9 @@ export function SecurityBento() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <section id="security" className="border-t border-[var(--border-hairline)] py-20 sm:py-26">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl">
-            <p className="eyebrow">06 / Promises &amp; interactive labs</p>
-            <h2 className="display-section mt-3 text-3xl font-medium tracking-tight text-[var(--text-primary)] sm:text-4xl">
-              Clear guarantees, honest boundaries.{' '}
-              <span className="text-[var(--text-muted)]">
-                Toggle the fail-closed rules below or trigger a crash sweep to see what dbvalet enforces.
-              </span>
-            </h2>
-          </div>
-
+      <div>
           {/* Row 1: Two Interactive Micro-Labs (no terminal-box fatigue) */}
-          <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             {/* Lab A: Interactive doctor pre-flight gate */}
             <SpotlightCard className="surface-panel specular-top flex flex-col justify-between rounded-2xl p-6">
               <div>
@@ -192,7 +187,7 @@ export function SecurityBento() {
                     Crash recovery &amp; rolling TTL
                   </h3>
                   <span className="rounded-full bg-[var(--bg-surface-2)] px-2.5 py-0.5 font-mono-code text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-                    flock ledger
+                    Cleans up after crashes
                   </span>
                 </div>
                 <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
@@ -230,7 +225,7 @@ export function SecurityBento() {
                       {crashPhase === 'running'
                         ? '+15m TTL'
                         : crashPhase === 'killed'
-                          ? 'Expired'
+                          ? 'Expires ≤15m'
                           : 'Dropped'}
                     </div>
                   </div>
@@ -260,7 +255,7 @@ export function SecurityBento() {
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-4">
                 <span className="font-mono-code text-xs text-[var(--text-muted)]">
                   {crashPhase === 'running' && 'dbvalet_f3oxlbbh7hr266nv active'}
-                  {crashPhase === 'killed' && 'SIGKILL received · password expired · queued in ledger'}
+                  {crashPhase === 'killed' && 'SIGKILL received · password expires ≤15m · queued in ledger'}
                   {crashPhase === 'swept' && 'DROP ROLE confirmed · 0 leftover logins'}
                 </span>
 
@@ -348,6 +343,19 @@ export function SecurityBento() {
                   </li>
                 ))}
               </ul>
+              <p className="mt-5 flex flex-wrap gap-x-4 gap-y-1 border-t border-[var(--border-hairline)] pt-4 text-xs text-[var(--text-muted)]">
+                {NON_CLAIM_LINKS.map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline underline-offset-2 hover:text-[var(--text-primary)]"
+                  >
+                    {link.label}
+                  </a>
+                ))}
+              </p>
             </div>
           </div>
 
@@ -364,8 +372,7 @@ export function SecurityBento() {
               </div>
             ))}
           </div>
-        </div>
-      </section>
+      </div>
     </MotionConfig>
   );
 }

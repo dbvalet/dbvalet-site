@@ -25,11 +25,11 @@ export function LeakStory() {
             <div className="max-w-2xl">
               <p className="eyebrow">01 / Why a valet key</p>
               <h2 className="display-section mt-3 text-3xl font-medium tracking-tight text-[var(--text-primary)] sm:text-4xl">
-                An agent only has to print its environment once.{' '}
-                <span className="text-[var(--text-muted)]">
-                  One debug command, stack trace, or tool log puts your real database password in a transcript forever.
-                </span>
+                An agent only has to print its environment once.
               </h2>
+              <p className="mt-4 text-base leading-relaxed text-pretty text-[var(--text-muted)]">
+                One debug command, stack trace, or tool log puts your real database password in a transcript forever.
+              </p>
             </div>
 
             <button

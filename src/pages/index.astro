@@ -51,7 +51,7 @@ const pgVersions = ['15', '16', '17', '18', '19'];
           </a>
 
           <h1 class="display-hero hero-title-sheen mt-6 text-4xl font-medium tracking-tight text-[var(--text-primary)] sm:text-6xl lg:text-[64px]">
-            A valet key for your PostgreSQL database.
+            A valet key for your PostgreSQL database, for AI coding agents.
           </h1>
 
           <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[var(--text-muted)] sm:text-lg">
@@ -59,15 +59,16 @@ const pgVersions = ['15', '16', '17', '18', '19'];
           </p>
 
           <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <InstallPill client:load />
+            <InstallPill client:load primary />
 
             <a
               href="https://github.com/dbvalet/dbvalet"
               target="_blank"
               rel="noreferrer"
-              class="press-tactile inline-flex h-11 items-center justify-center rounded-full bg-[var(--cta-bg)] px-5 text-sm font-medium text-[var(--cta-text)] hover:bg-[var(--cta-bg-hover)]"
+              aria-label="Docs on GitHub"
+              class="press-tactile inline-flex h-11 items-center justify-center rounded-full px-4 text-sm font-medium text-[var(--text-secondary)] underline-offset-4 hover:text-[var(--text-primary)] hover:underline"
             >
-              Read the docs on GitHub
+              Docs
             </a>
           </div>
 
@@ -80,6 +81,10 @@ const pgVersions = ['15', '16', '17', '18', '19'];
               class="underline underline-offset-2 hover:text-[var(--text-primary)]"
             >prebuilt binaries</a>
           </p>
+
+          <p class="mx-auto mt-3 max-w-xl text-xs leading-relaxed text-balance text-[var(--text-muted)]">
+            <a href="#faq" class="underline underline-offset-2 hover:text-[var(--text-primary)]">Read-only by default through PostgreSQL grants. Needs an admin login that is a superuser or has CREATEROLE, kept in your OS keychain. Try it on staging first.</a>
+          </p>
         </div>
 
         {/* Living terminal + Valet Keycard product stage */}
@@ -89,6 +94,7 @@ const pgVersions = ['15', '16', '17', '18', '19'];
 
         {/* Quiet verified ecosystem & CI matrix bar with official SVG marks */}
         <div class="surface-panel specular-top mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl px-5 py-3.5 font-mono-code text-xs text-[var(--text-muted)]">
+          <span class="w-full text-[11px] uppercase tracking-[0.08em]">Works with · not affiliated</span>
           <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
             <span class="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
               <ClaudeIcon className="h-3.5 w-3.5" />
@@ -126,7 +132,7 @@ const pgVersions = ['15', '16', '17', '18', '19'];
               Supabase
             </span>
             <span class="text-[var(--border-strong)]" aria-hidden="true">·</span>
-            <span>SLSA attested · 0 unsafe</span>
+            <span>Attested release builds · <code class="font-mono-code">unsafe_code = "forbid"</code></span>
           </div>
         </div>
       </div>
@@ -138,22 +144,35 @@ const pgVersions = ['15', '16', '17', '18', '19'];
     {/* Act 2: Interactive 3-mishap playground */}
     <BoundaryPlayground client:visible />
 
-    {/* Act 3: Animated signal-flow architecture */}
-    <ArchitectureRail client:visible />
+    {/* Act 3: Compact sticky-console quickstart with auto-cascading doctor */}
+    <QuickstartSection client:visible />
 
-    {/* Act 4: Asymmetric Feature Bento (SQL audit log, REASSIGN OWNED, Signals, SLSA) */}
-    <FeatureBento client:visible />
+    {/* Act 4: Animated signal-flow architecture */}
+    <ArchitectureRail client:visible />
 
     {/* Act 5: Works with your stack + real official brand marks */}
     <AgentTabs client:visible />
 
-    {/* Act 6: Interactive policy & crash-sweep labs + concise threat model */}
-    <SecurityBento client:visible />
+    {/* Act 6: Guarantees, honest limits, interactive labs, and operational features */}
+    <section id="security" class="border-t border-[var(--border-hairline)] py-20 sm:py-26">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+          <p class="eyebrow">06 / Guarantees</p>
+          <h2 class="display-section mt-3 text-3xl font-medium tracking-tight text-[var(--text-primary)] sm:text-4xl">
+            Clear guarantees, honest boundaries.
+          </h2>
+          <p class="mt-4 text-base leading-relaxed text-pretty text-[var(--text-muted)]">
+            Toggle the fail-closed rules or trigger a crash sweep to see what dbvalet enforces. Every run leaves a redacted local trail.
+          </p>
+        </div>
+        <div class="mt-10 grid gap-5">
+          <SecurityBento client:visible />
+          <FeatureBento client:visible />
+        </div>
+      </div>
+    </section>
 
-    {/* Act 7: Compact sticky-console quickstart with auto-cascading doctor */}
-    <QuickstartSection client:visible />
-
-    {/* Act 8: Operational Engineering FAQ */}
+    {/* Act 7: Operational Engineering FAQ */}
     <EngineeringFaq client:visible />
   </main>
 

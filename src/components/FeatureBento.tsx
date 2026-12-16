@@ -38,7 +38,7 @@ const RUNS: RunEntry[] = [
       { ts: '14:08:21Z', sql: 'SELECT status, count(*) FROM orders GROUP BY 1;' },
       {
         ts: '14:08:26Z',
-        sql: "SET app.session_token = '[REDACTED]';",
+        sql: "CREATE ROLE dbvalet_f3oxlbbh7hr266nv LOGIN PASSWORD '[REDACTED]';",
         redacted: true,
       },
     ],
@@ -107,12 +107,6 @@ const SIGNALS: SignalSpec[] = [
     behavior: 'Terminal hangup forwards to the child, ends sessions, drops login, and exits 129.',
   },
   {
-    id: 'sigkill',
-    keycap: 'SIGKILL',
-    exitCode: 'gc sweep',
-    behavior: 'Proxy dies immediately, password expires in <=15m, and dbvalet gc sweeps the role.',
-  },
-  {
     id: 'maxttl',
     keycap: 'max_ttl',
     exitCode: 'cut off',
@@ -145,20 +139,9 @@ export function FeatureBento() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <section id="capabilities" className="border-t border-[var(--border-hairline)] py-20 sm:py-26">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl">
-            <p className="eyebrow">04 / Built for real workflows</p>
-            <h2 className="display-section mt-3 text-3xl font-medium tracking-tight text-[var(--text-primary)] sm:text-4xl">
-              Audited, signal-safe, and attested.{' '}
-              <span className="text-[var(--text-muted)]">
-                Every run leaves a redacted local trail, hands back created tables on exit, and ships with SLSA provenance.
-              </span>
-            </h2>
-          </div>
-
+      <div>
           {/* Asymmetric 12-col Feature Bento */}
-          <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
             {/* Tile 1 (Span 7): Interactive dbvalet log Run Audit Inspector */}
             <SpotlightCard className="surface-panel specular-top flex flex-col justify-between rounded-2xl p-6 lg:col-span-7">
               <div>
@@ -166,7 +149,7 @@ export function FeatureBento() {
                   <div>
                     <div className="flex items-center gap-2">
                       <h3 className="text-base font-medium text-[var(--text-primary)]">
-                        Local SQL audit log &amp; redaction
+                        Local SQL run log &amp; redaction
                       </h3>
                       <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 font-mono-code text-[10px] text-[var(--accent-bright)]">
                         dbvalet log
@@ -345,7 +328,7 @@ export function FeatureBento() {
               </div>
 
               <div className="mt-5 border-t border-[var(--border-hairline)] pt-3.5 font-mono-code text-[11px] text-[var(--text-muted)]">
-                Zero orphaned tables · clean role teardown every time
+                Objects handed back to the group role · login dropped on exit
               </div>
             </SpotlightCard>
 
@@ -415,7 +398,7 @@ export function FeatureBento() {
                   <ShieldCheck className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
-                  Compiled with unsafe_code = &quot;forbid&quot; and signed via GitHub SLSA build provenance on every tagged release.
+                  Compiled with unsafe_code = &quot;forbid&quot; and attested with GitHub build provenance on every tagged release.
                 </p>
 
                 <div className="mt-4 flex flex-wrap gap-1.5">
@@ -459,8 +442,7 @@ export function FeatureBento() {
               </div>
             </SpotlightCard>
           </div>
-        </div>
-      </section>
+      </div>
     </MotionConfig>
   );
 }

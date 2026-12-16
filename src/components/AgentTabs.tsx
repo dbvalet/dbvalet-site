@@ -203,11 +203,11 @@ export function AgentTabs() {
           <div className="max-w-2xl">
             <p className="eyebrow">05 / Works with your stack</p>
             <h2 className="display-section mt-3 text-3xl font-medium tracking-tight text-[var(--text-primary)] sm:text-4xl">
-              Wrap your agent with one flag.{' '}
-              <span className="text-[var(--text-muted)]">
-                Commit dbvalet.toml so role policy lives in Git review, without storing any address or secret.
-              </span>
+              Wrap your agent with one flag.
             </h2>
+            <p className="mt-4 text-base leading-relaxed text-pretty text-[var(--text-muted)]">
+              Commit dbvalet.toml so role policy lives in Git review, without storing any address or secret.
+            </p>
           </div>
 
           {/* Tab selector with monochrome brand marks */}

@@ -103,13 +103,13 @@ export function QuickstartSection() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-2xl">
-              <p className="eyebrow">07 / Quickstart</p>
+              <p className="eyebrow">03 / Quickstart</p>
               <h2 className="display-section mt-3 text-3xl font-medium tracking-tight text-[var(--text-primary)] sm:text-4xl">
-                Three steps after install.{' '}
-                <span className="text-[var(--text-muted)]">
-                  Requires PostgreSQL 15 or later and a role with CREATEROLE.
-                </span>
+                Three steps after install.
               </h2>
+              <p className="mt-4 text-base leading-relaxed text-pretty text-[var(--text-muted)]">
+                Requires PostgreSQL 15 or later and a role with CREATEROLE.
+              </p>
             </div>
 
             <span className="font-mono-code text-xs text-[var(--text-muted)]">
@@ -186,7 +186,7 @@ export function QuickstartSection() {
                         className="press-tactile inline-flex items-center gap-1 rounded-md border border-white/10 bg-white/5 px-2.5 py-1 font-mono-code text-[11px] text-zinc-300 hover:border-white/20 hover:text-white cursor-pointer"
                       >
                         <Play className="h-3 w-3 text-emerald-400" aria-hidden="true" />
-                        <span>Run</span>
+                        <span>Run simulation</span>
                       </button>
                     )}
                     <button

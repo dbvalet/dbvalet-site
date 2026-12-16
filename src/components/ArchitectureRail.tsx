@@ -35,24 +35,6 @@ const WIRES: WireInfo[] = [
   },
 ];
 
-const LIFECYCLE_FACTS = [
-  {
-    code: '15m TTL',
-    title: 'Rolling password expiration',
-    body: 'Every temporary login expires 15 minutes ahead and rolls forward every 5 minutes, capped by max_ttl_minutes (8 hours by default).',
-  },
-  {
-    code: 'SIGNAL SAFE',
-    title: 'Clean teardown on exit or Ctrl-C',
-    body: 'SIGINT, SIGTERM, and SIGHUP forward cleanly to the child. Once it exits (or after a 5-second grace window), dbvalet drops the login.',
-  },
-  {
-    code: 'dbvalet gc',
-    title: 'Crash sweep via flock ledger',
-    body: 'If your laptop reboots or dbvalet gets SIGKILL, the local ledger tracks the role so dbvalet gc or your next run sweeps it.',
-  },
-];
-
 const SPRING = { type: 'spring' as const, stiffness: 680, damping: 44 };
 
 export function ArchitectureRail() {
@@ -65,13 +47,13 @@ export function ArchitectureRail() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
             <div className="max-w-2xl">
-              <p className="eyebrow">03 / How the boundary works</p>
+              <p className="eyebrow">04 / How the boundary works</p>
               <h2 className="display-section mt-3 text-3xl font-medium tracking-tight text-[var(--text-primary)] sm:text-4xl">
-                Three hops, one hard wall.{' '}
-                <span className="text-[var(--text-muted)]">
-                  The master key stays behind the loopback proxy and never crosses into the agent process.
-                </span>
+                Three hops, one hard wall.
               </h2>
+              <p className="mt-4 text-base leading-relaxed text-pretty text-[var(--text-muted)]">
+                The master key stays behind the loopback proxy and never crosses into the agent process.
+              </p>
             </div>
 
             {/* Wire inspector selector */}
@@ -347,21 +329,6 @@ export function ArchitectureRail() {
                 {wire.spec}
               </span>
             </div>
-          </div>
-
-          {/* 3 lifecycle guarantees */}
-          <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
-            {LIFECYCLE_FACTS.map((fact) => (
-              <div key={fact.code} className="surface-panel specular-top rounded-xl p-5">
-                <span className="font-mono-code text-[11px] uppercase tracking-[0.08em] text-[var(--accent)]">
-                  {fact.code}
-                </span>
-                <h3 className="mt-2.5 text-base font-medium text-[var(--text-primary)]">
-                  {fact.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">{fact.body}</p>
-              </div>
-            ))}
           </div>
         </div>
       </section>

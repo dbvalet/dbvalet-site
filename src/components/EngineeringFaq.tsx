@@ -10,6 +10,11 @@ interface FaqItem {
 
 const FAQS: FaqItem[] = [
   {
+    id: 'admin-login',
+    q: 'What can dbvalet do to my database with the admin login?',
+    a: 'dbvalet uses the admin login only to set up and tear down. During setup, init creates the dbvalet_reader group role and lets it read the tables in the schemas you pick. On each run it creates the temporary login, rolls its password expiry forward, ends its sessions and drops it, and after a write run it hands the objects the login created to the group role. Two changes last: init makes the admin login a member of dbvalet_reader, and tables the admin login creates later in those schemas become readable to it too. The admin login must be a superuser or have CREATEROLE, and it stays in your OS keychain (macOS Keychain or Linux Secret Service). The agent never receives it, only a per-run token for 127.0.0.1. Try dbvalet on a staging database first. Supabase\'s shared pooler (Supavisor) is not supported in v0.1, so use the direct connection host.',
+  },
+  {
     id: 'why-proxy',
     q: 'Why put a local proxy in front instead of passing a temporary PGPASSWORD directly?',
     a: 'If the agent holds a real temporary database password, anything that reads its environment can connect directly to your remote server from anywhere until expiry, and dbvalet cannot record SQL statements locally. Behind 127.0.0.1, the child only ever sees a run token that stops working the instant the local proxy closes.',
@@ -17,7 +22,7 @@ const FAQS: FaqItem[] = [
   {
     id: 'cloud-providers',
     q: 'How does dbvalet work with Neon, AWS RDS/Aurora, and Supabase?',
-    a: 'Neon works on both direct and -pooler endpoints (TLS verify-full + channel_binding=require). AWS RDS/Aurora and Supabase use custom CAs: download global-bundle.pem (AWS) or prod-ca-2021.crt (Supabase) and pass ?sslrootcert=/absolute/path/to/file when running dbvalet login. On Supabase, use the direct connection host because Supavisor shared pooler is not supported in v0.1.',
+    a: 'Neon is supported; when it requires a plaintext password for CREATE ROLE, dbvalet retries with the short-lived password over TLS. AWS RDS/Aurora and Supabase use custom CAs: download global-bundle.pem (AWS) or prod-ca-2021.crt (Supabase) and pass ?sslrootcert=/absolute/path/to/file when running dbvalet login. On Supabase, use the direct connection host because Supavisor shared pooler is not supported in v0.1.',
   },
   {
     id: 'pg19-warning',
@@ -46,7 +51,7 @@ export function EngineeringFaq() {
       <section id="faq" className="border-t border-[var(--border-hairline)] py-20 sm:py-26">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <div className="text-center">
-            <p className="eyebrow">08 / Engineering FAQ</p>
+            <p className="eyebrow">07 / Engineering FAQ</p>
             <h2 className="display-section mt-3 text-3xl font-medium tracking-tight text-[var(--text-primary)] sm:text-4xl">
               Operational details, answered directly.
             </h2>
