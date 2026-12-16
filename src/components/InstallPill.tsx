@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useCopy } from '../lib/useCopy';
 
 const METHODS = [
@@ -11,9 +11,31 @@ type MethodId = (typeof METHODS)[number]['id'];
 // The install action as a counter ticket: Brew | Cargo selector on top, command on the ticket, Copy on the stub.
 export function InstallPill() {
   const [method, setMethod] = useState<MethodId>('brew');
+  const [canScrollRight, setCanScrollRight] = useState(false);
   const { state, manualLabel, status, copy, reset } = useCopy(1800);
+  const scrollRef = useRef<HTMLDivElement>(null);
   const commandRef = useRef<HTMLElement>(null);
   const active = METHODS.find((m) => m.id === method) ?? METHODS[0];
+
+  const updateOverflow = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    setCanScrollRight(el.scrollWidth - el.clientWidth - el.scrollLeft > 2);
+  };
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    el.scrollLeft = 0;
+    updateOverflow();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', updateOverflow);
+      return () => window.removeEventListener('resize', updateOverflow);
+    }
+    const ro = new ResizeObserver(updateOverflow);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [method]);
 
   const selectMethod = (next: MethodId) => {
     setMethod(next);
@@ -23,7 +45,7 @@ export function InstallPill() {
   return (
     <div className="ticket-wrap">
       <div className="flex items-end justify-between gap-2">
-        <div className="ticket-tabs" role="group" aria-label="Install method">
+        <div className="ticket-tabs js-only" role="group" aria-label="Install method">
           {METHODS.map((m) => (
             <button
               key={m.id}
@@ -36,19 +58,40 @@ export function InstallPill() {
             </button>
           ))}
         </div>
-        <span className="code-caps pb-1.5 !text-[0.6875rem] text-[var(--muted)]" aria-hidden="true">
+        <span className="code-caps pb-1.5 !text-[0.75rem] text-[var(--muted)]">
           macOS &amp; Linux
         </span>
       </div>
       <div className="ticket">
-        <div className="ticket-cmd">
-          <code ref={commandRef} className="mono">
-            {active.command}
-          </code>
+        <div className="ticket-cmd-wrap">
+          <div ref={scrollRef} className="ticket-cmd" tabIndex={0} onScroll={updateOverflow}>
+            <code ref={commandRef} className="mono" data-wrap={method === 'cargo' ? 'true' : undefined}>
+              {method === 'cargo' ? (
+                <>
+                  cargo install --locked --git <wbr />
+                  https://github.com/<wbr />dbvalet/<wbr />dbvalet
+                </>
+              ) : (
+                active.command
+              )}
+            </code>
+          </div>
+          {canScrollRight && (
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-hidden="true"
+              className="ticket-scroll-cue"
+              title="Scroll command right"
+              onClick={() => scrollRef.current?.scrollBy({ left: 160, behavior: 'smooth' })}
+            >
+              →
+            </button>
+          )}
         </div>
         <button
           type="button"
-          className="ticket-copy"
+          className="ticket-copy js-only"
           data-state={state}
           onClick={() => copy(active.command, commandRef.current)}
           aria-label={state === 'copied' ? 'Copied install command' : `Copy ${active.command}`}
@@ -59,6 +102,12 @@ export function InstallPill() {
           {status}
         </span>
       </div>
+      <noscript>
+        <p className="mt-2 text-[0.8125rem] text-[var(--muted)]">
+          Or with Cargo:{' '}
+          <code className="mono text-[var(--ink)]">cargo install --locked --git https://github.com/dbvalet/dbvalet</code>
+        </p>
+      </noscript>
     </div>
   );
 }

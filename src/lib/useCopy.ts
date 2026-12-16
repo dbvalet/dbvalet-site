@@ -25,7 +25,7 @@ export function useCopy(resetMs = 1600) {
         (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches) ||
         /iphone|ipad|android/i.test(navigator.userAgent);
       if (isTouch) {
-        setManualLabel('Selected — tap Copy');
+        setManualLabel('Tap Copy');
       } else {
         const platform =
           (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ??
@@ -46,8 +46,8 @@ export function useCopy(resetMs = 1600) {
     state === 'copied'
       ? 'Copied'
       : state === 'manual'
-        ? manualLabel.startsWith('Selected')
-          ? manualLabel
+        ? manualLabel === 'Tap Copy'
+          ? 'Selected — tap Copy'
           : `${manualLabel} to copy`
         : '';
 

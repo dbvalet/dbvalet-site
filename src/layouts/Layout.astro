@@ -42,6 +42,7 @@ const ogImageUrl = new URL('/og.png', Astro.site);
 
     <link rel="preload" href="/fonts/big-shoulders.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/public-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin />
 
     <script is:inline>
       (() => {
@@ -50,9 +51,8 @@ const ogImageUrl = new URL('/og.png', Astro.site);
           saved = localStorage.getItem('dbvalet-theme');
         } catch {}
         const root = document.documentElement;
+        root.classList.add('js');
         if (saved === 'light' || saved === 'dark') root.setAttribute('data-theme', saved);
-        // The hero plays its run only with JS and motion allowed; otherwise the settled state stays.
-        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('anim');
       })();
     </script>
   </head>

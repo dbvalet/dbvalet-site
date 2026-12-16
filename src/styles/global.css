@@ -106,6 +106,13 @@ a {
   text-decoration-thickness: 1px;
 }
 
+@layer base {
+  p,
+  figcaption {
+    text-wrap: pretty;
+  }
+}
+
 /* Components sit in a layer so Tailwind utilities can still adjust them. */
 @layer components {
   /* Type */
@@ -149,7 +156,7 @@ a {
   }
 
   /* Inline commands inside reading text sit a touch smaller than the sans */
-  :where(p, li) > code.mono {
+  :where(p, li) code.mono {
     font-size: 0.9em;
   }
 
@@ -164,6 +171,8 @@ a {
     --rule-soft: light-dark(#6d6a62, #8f897b);
     --brass: light-dark(#d4ae5c, #7a5a12);
     --ok: light-dark(#84c98f, #2c6636);
+    --warn: light-dark(#e2ad55, #845400);
+    --stamp-red: light-dark(#f0675c, #ab2a20);
     background: var(--paper);
     color: var(--ink);
   }
@@ -262,6 +271,18 @@ a {
     }
   }
 
+  .btn-term[data-state="copied"] {
+    background: var(--term-ok);
+    border-color: var(--term-ok);
+    color: var(--term-bg);
+  }
+
+  .btn-term[data-state="manual"] {
+    background: var(--term-warn);
+    border-color: var(--term-warn);
+    color: var(--term-bg);
+  }
+
   .btn-term:focus-visible,
   .term :focus-visible {
     outline-color: var(--term-text);
@@ -298,6 +319,27 @@ a {
     }
   }
 
+  .cat-pill {
+    min-height: 1.75rem;
+  }
+
+  .nav-link[aria-current="location"] {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--brass);
+    text-underline-offset: 0.35em;
+    text-decoration-thickness: 2px;
+  }
+
+  .mobile-menu-link[aria-current="location"] {
+    background: var(--paper);
+    font-weight: 600;
+  }
+
+  html:not(.js) .js-only {
+    display: none !important;
+  }
+
   .mobile-menu summary {
     list-style: none;
   }
@@ -306,15 +348,21 @@ a {
     display: none;
   }
 
+  .mobile-menu[open] summary {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
   .theme-icon {
     transition: transform 160ms var(--ease-out);
   }
 
-  /* Plate 01: the plate on the left, the bench on the right; on a phone the claim tag sits under the H1 */
+  /* Plate 01: the plate on the left, the bench on the right; on a phone the ticket leads Screen 1 and the claim tag sits above its terminal */
   .hero-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "head" "h1" "lede" "tag" "install" "master" "term";
+    grid-template-areas: "head" "h1" "lede" "install" "tag" "term" "master";
     gap: 0.875rem;
     padding: 1.5rem 1rem 3.5rem;
   }
@@ -325,10 +373,10 @@ a {
   .hero-install { grid-area: install; }
   .hero-lede { grid-area: lede; }
   .hero-master { grid-area: master; }
-  .hero-tag { grid-area: tag; width: min(100%, 22rem); justify-self: center; }
+  .hero-tag { grid-area: tag; width: min(calc(100% - 1rem), 21rem); justify-self: center; }
   .hero-term { grid-area: term; min-width: 0; }
 
-  /* On a phone the lede, tag and ticket share the first screen */
+  /* On a phone the lede and install ticket share the first screen */
   @media (max-width: 639px) {
     .hero-lede { font-size: 0.9375rem; line-height: 1.5; }
     .hero-tag .tag-row { padding-block: 0.5rem; }
@@ -337,33 +385,44 @@ a {
 
   @media (min-width: 640px) {
     .hero-grid { padding-inline: 1.5rem; gap: 1.5rem; }
+    .hero-tag { width: min(100%, 22rem); }
   }
 
   @media (min-width: 1024px) {
     .hero-grid {
-      grid-template-columns: 40% minmax(0, 1fr) 20.5rem;
-      grid-template-rows: auto 1fr;
-      grid-template-areas: "plate master tag" "plate term term";
+      grid-template-columns: minmax(22rem, 43%) minmax(0, 1fr);
+      grid-template-rows: auto auto 1fr;
+      grid-template-areas: "plate master" "plate term" "plate tag";
       column-gap: 2rem;
       row-gap: 1.75rem;
-      padding: 0 3rem 0 0;
+      padding: 0 2.5rem 0 0;
     }
     .hero-plate {
       grid-area: plate;
       display: flex;
       flex-direction: column;
       gap: 1.75rem;
-      padding: 2.5rem 2.5rem 3.5rem 3rem;
+      padding: 2.5rem 2.25rem 3.5rem 2.5rem;
       border-right: 1.5px solid var(--rule);
     }
     .hero-head { margin-top: -2.5rem; margin-bottom: 0.75rem; }
     .hero-master { padding-top: 2.5rem; align-self: start; }
-    .hero-tag { width: auto; padding-top: 2rem; align-self: start; }
-    .hero-term { align-self: start; margin-bottom: 3rem; }
+    .hero-tag { width: min(100%, 21.5rem); justify-self: start; padding-top: 0.25rem; margin-bottom: 3rem; align-self: start; }
+    .hero-term { align-self: start; margin-bottom: 0; }
   }
 
   @media (min-width: 1280px) {
-    .hero-grid { grid-template-areas: "plate master tag" "plate term tag"; }
+    .hero-grid {
+      grid-template-columns: 40% minmax(0, 1fr) 20.5rem;
+      grid-template-rows: auto 1fr;
+      grid-template-areas: "plate master tag" "plate term tag";
+      padding: 0 3rem 0 0;
+    }
+    .hero-plate {
+      padding: 2.5rem 2.5rem 3.5rem 3rem;
+    }
+    .hero-tag { width: auto; justify-self: stretch; padding-top: 2rem; margin-bottom: 0; }
+    .hero-term { margin-bottom: 3rem; }
   }
 
   /* Install ticket: a counter ticket with a perforated stub and Brew/Cargo selector.
@@ -421,6 +480,13 @@ a {
     background: var(--paper-raised);
   }
 
+  .ticket-cmd-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+  }
+
   .ticket-cmd {
     flex: 1;
     min-width: 0;
@@ -433,10 +499,33 @@ a {
     padding: 0.75rem 1rem;
   }
 
+  .ticket-scroll-cue {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    border-left: 1.5px solid var(--rule-soft);
+    background: var(--paper-raised);
+    color: var(--ink-2);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
   .ticket-cmd code {
     font-size: 0.875rem;
     white-space: nowrap;
     color: var(--ink);
+  }
+
+  .ticket-cmd code[data-wrap="true"] {
+    white-space: normal;
+    line-height: 1.45;
   }
 
   .ticket-copy {
@@ -481,6 +570,11 @@ a {
 
   .ticket-copy[data-state="copied"] {
     background: var(--ok);
+  }
+
+  .ticket-copy[data-state="manual"] {
+    background: var(--warn);
+    border-color: var(--warn);
   }
 
   /* Terminal: dark in both themes */
@@ -616,8 +710,12 @@ a {
     .term-tab,
     .btn-term,
     .ticket-tab,
+    .cat-pill,
     .header-icon-btn {
       min-height: 2.75rem;
+    }
+    .header-icon-btn {
+      min-width: 2.75rem;
     }
   }
 
@@ -674,13 +772,6 @@ a {
     animation: stamp-down-small 380ms var(--ease-out) both;
   }
 
-  /* Before the hero script runs, show the first step, not the settled one */
-  html.anim .bench:not([data-live]) [data-from="2"],
-  html.anim .bench:not([data-live]) [data-from="3"],
-  html.anim .bench:not([data-live]) [data-from="4"] {
-    visibility: hidden;
-  }
-
   /* FAQ in the form's vocabulary */
   .faq summary {
     list-style: none;
@@ -719,6 +810,7 @@ a {
   .replay .stamp {
     animation-name: fade;
     animation-duration: 200ms;
+    animation-delay: 0ms !important;
   }
   .btn:active {
     transform: none;

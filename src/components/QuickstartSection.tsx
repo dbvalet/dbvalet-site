@@ -7,6 +7,10 @@ interface Step {
   command: string;
   description: string;
   output: { cls?: string; text: string }[];
+  file?: {
+    name: string;
+    lines: { accent?: boolean; text: string }[];
+  };
 }
 
 // Output is abridged from the README's examples.
@@ -33,17 +37,24 @@ const STEPS: Step[] = [
   {
     id: 'commit',
     label: 'Commit',
-    command: 'git add dbvalet.toml && git commit -m "Let agents read the app database through dbvalet"',
+    command: 'git add dbvalet.toml && git commit -m "Add dbvalet config"',
     description:
       'dbvalet.toml lists the roles a run may use and how long a run may keep its login. It holds no address or password, and a change to it shows up in review.',
     output: [
-      { cls: 't-dim', text: '# dbvalet.toml' },
-      { cls: 't-brass', text: '[databases.app]' },
-      { text: 'max_ttl_minutes = 480' },
-      { text: '' },
-      { cls: 't-brass', text: '[databases.app.roles]' },
-      { text: 'reader = { member_of = "dbvalet_reader", read_only = true }' },
+      { cls: 't-ok', text: '[main 4e9a2c1] Add dbvalet config' },
+      { text: ' 1 file changed, 5 insertions(+)' },
+      { cls: 't-dim', text: ' create mode 100644 dbvalet.toml' },
     ],
+    file: {
+      name: 'dbvalet.toml',
+      lines: [
+        { accent: true, text: '[databases.app]' },
+        { text: 'max_ttl_minutes = 480' },
+        { text: '' },
+        { accent: true, text: '[databases.app.roles]' },
+        { text: 'reader = { member_of = "dbvalet_reader", read_only = true }' },
+      ],
+    },
   },
   {
     id: 'run',
@@ -62,16 +73,27 @@ const STEPS: Step[] = [
 export function QuickstartSection() {
   const [active, setActive] = useState(0);
   const [run, setRun] = useState(0);
+  const [replayStatus, setReplayStatus] = useState('');
   const { state, manualLabel, status, copy, reset } = useCopy();
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const commandRef = useRef<HTMLSpanElement>(null);
+  const replayTimer = useRef<number | undefined>(undefined);
   const step = STEPS[active];
 
   const select = (i: number, focus = false) => {
     setActive(i);
     setRun(0);
+    setReplayStatus('');
+    window.clearTimeout(replayTimer.current);
     reset();
     if (focus) tabRefs.current[i]?.focus();
+  };
+
+  const replay = () => {
+    setRun((r) => r + 1);
+    window.clearTimeout(replayTimer.current);
+    setReplayStatus('Replaying simulation');
+    replayTimer.current = window.setTimeout(() => setReplayStatus(''), 2500);
   };
 
   const onKeyDown = (e: React.KeyboardEvent, i: number) => {
@@ -90,7 +112,8 @@ export function QuickstartSection() {
   };
 
   return (
-    <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-12">
+    <>
+      <div className="js-only mt-12 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-12">
       <ol role="tablist" aria-label="Quickstart steps" aria-orientation="vertical" className="flex flex-col lg:col-span-5">
         {STEPS.map((s, i) => (
           <li key={s.id} role="presentation" className="border-t-[1.5px] border-[var(--rule)] last:border-b-[1.5px]">
@@ -132,6 +155,7 @@ export function QuickstartSection() {
               <button
                 type="button"
                 className="btn btn-term"
+                data-state={state}
                 onClick={() => copy(step.command, commandRef.current)}
                 aria-label={state === 'copied' ? 'Copied command' : `Copy ${step.command}`}
               >
@@ -140,7 +164,7 @@ export function QuickstartSection() {
               <button
                 type="button"
                 className="btn btn-term"
-                onClick={() => setRun((r) => r + 1)}
+                onClick={replay}
                 aria-label={`Replay ${step.label.toLowerCase()} output (simulation)`}
               >
                 Replay
@@ -148,9 +172,12 @@ export function QuickstartSection() {
               <span role="status" className="sr-only">
                 {status}
               </span>
+              <span role="status" className="sr-only">
+                {replayStatus}
+              </span>
             </div>
           </div>
-          <div key={`${active}-${run}`} className={`term-body min-h-[16.5rem] ${run ? 'replay' : ''}`}>
+          <div key={`${active}-${run}`} className={`term-body ${step.file ? 'min-h-[6.5rem]' : 'min-h-[16.5rem]'} ${run ? 'replay' : ''}`}>
             {step.output.map((l, i) => (
               <div key={i} className={`${l.cls ?? ''} ${run ? 'play-in' : ''}`} style={run ? { animationDelay: `${i * 120}ms` } : undefined}>
                 {l.text || ' '}
@@ -161,7 +188,66 @@ export function QuickstartSection() {
             Simulated output.
           </p>
         </div>
+        {step.file && (
+          <div className="border-[1.5px] border-[var(--rule)] bg-[var(--paper-raised)]">
+            <div className="flex items-center justify-between gap-3 border-b border-[var(--rule-soft)] px-4 py-2">
+              <span className="mono text-[0.8125rem] font-semibold text-[var(--ink)]">{step.file.name}</span>
+              <span className="code-caps text-[var(--muted)]">Committed config</span>
+            </div>
+            <pre className="mono overflow-x-auto px-4 py-3 text-[0.8125rem] leading-relaxed text-[var(--ink)]">
+              {step.file.lines.map((l, i) => (
+                <div key={i} className={l.accent ? 'text-[var(--brass)]' : undefined}>
+                  {l.text || ' '}
+                </div>
+              ))}
+            </pre>
+          </div>
+        )}
       </div>
-    </div>
+      </div>
+      <noscript>
+        <ol className="mt-12 flex flex-col gap-8">
+          {STEPS.map((s, i) => (
+            <li key={s.id} className="flex flex-col gap-3 border-t-[1.5px] border-[var(--rule)] pt-5">
+              <div className="flex items-baseline gap-3">
+                <span className="display text-[2rem] leading-none text-[var(--muted)]">{i + 1}</span>
+                <h3 className="display text-[1.5rem] leading-tight">{s.label}</h3>
+              </div>
+              <p className="max-w-[58ch] text-[1rem] leading-relaxed text-[var(--ink-2)]">{s.description}</p>
+              <div className="term flex flex-col">
+                <div className="term-bar">
+                  <code className="mono py-1 text-[0.8125rem] break-words text-[var(--term-text)]">
+                    <span className="t-dim select-none">$ </span>
+                    {s.command}
+                  </code>
+                </div>
+                <div className="term-body">
+                  {s.output.map((l, j) => (
+                    <div key={j} className={l.cls}>
+                      {l.text || ' '}
+                    </div>
+                  ))}
+                </div>
+              </div>
+              {s.file && (
+                <div className="border-[1.5px] border-[var(--rule)] bg-[var(--paper-raised)]">
+                  <div className="flex items-center justify-between gap-3 border-b border-[var(--rule-soft)] px-4 py-2">
+                    <span className="mono text-[0.8125rem] font-semibold text-[var(--ink)]">{s.file.name}</span>
+                    <span className="code-caps text-[var(--muted)]">Committed config</span>
+                  </div>
+                  <pre className="mono overflow-x-auto px-4 py-3 text-[0.8125rem] leading-relaxed text-[var(--ink)]">
+                    {s.file.lines.map((l, j) => (
+                      <div key={j} className={l.accent ? 'text-[var(--brass)]' : undefined}>
+                        {l.text || ' '}
+                      </div>
+                    ))}
+                  </pre>
+                </div>
+              )}
+            </li>
+          ))}
+        </ol>
+      </noscript>
+    </>
   );
 }

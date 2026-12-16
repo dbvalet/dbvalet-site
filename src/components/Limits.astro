@@ -12,7 +12,9 @@ const limits = [
   },
   {
     title: 'A direct connection during the run',
-    text: 'After ALTER ROLE … PASSWORD the agent can skip the proxy until the run ends (Fig. 2b). Your pg_hba.conf, firewalls and security groups decide whether it can reach the database directly.',
+    textBefore: 'After ALTER ROLE … PASSWORD the agent can skip the proxy until the run ends (',
+    figLink: { label: 'Fig. 2b', href: '#fig-2b-title' },
+    textAfter: '). Your pg_hba.conf, firewalls and security groups decide whether it can reach the database directly.',
   },
   {
     title: 'Supabase’s shared pooler',
@@ -49,7 +51,19 @@ const docs = [
               </span>
               <div>
                 <h3 class="display text-[1.5rem] leading-tight">{l.title}</h3>
-                <p class="mt-1.5 max-w-[58ch] text-[0.9375rem] leading-relaxed text-[var(--ink-2)]">{l.text}</p>
+                <p class="mt-1.5 max-w-[58ch] text-[0.9375rem] leading-relaxed text-[var(--ink-2)]">
+                  {'figLink' in l && l.figLink ? (
+                    <>
+                      {l.textBefore}
+                      <a href={l.figLink.href} class="link text-[var(--ink)]">
+                        {l.figLink.label}
+                      </a>
+                      {l.textAfter}
+                    </>
+                  ) : (
+                    l.text
+                  )}
+                </p>
               </div>
             </li>
           ))

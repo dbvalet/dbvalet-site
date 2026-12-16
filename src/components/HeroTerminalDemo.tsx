@@ -102,6 +102,7 @@ export function HeroTerminalDemo() {
   const [paused, setPaused] = useState(false);
   const [left, setLeft] = useState(MAX_TTL);
   const [runId, setRunId] = useState(0);
+  const [isReduced, setIsReduced] = useState(false);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const reduced = useRef(true);
 
@@ -116,12 +117,24 @@ export function HeroTerminalDemo() {
   };
 
   useEffect(() => {
-    reduced.current = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!reduced.current) start();
+    const mq = matchMedia('(prefers-reduced-motion: reduce)');
+    reduced.current = mq.matches;
+    setIsReduced(mq.matches);
+    if (!mq.matches) start();
+    const onChange = (e: MediaQueryListEvent) => {
+      reduced.current = e.matches;
+      setIsReduced(e.matches);
+      if (e.matches) {
+        setPlaying(false);
+        setPaused(false);
+      }
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
   }, []);
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || reduced.current) return;
     const t =
       step === 4
         ? window.setTimeout(() => setPlaying(false), STAMP_MS)
@@ -129,12 +142,12 @@ export function HeroTerminalDemo() {
     return () => window.clearTimeout(t);
   }, [playing, step]);
 
-  // The clock runs from hand-over (when the token exists) until exit; static under reduced motion.
+  // The clock runs only while actively playing from hand-over until exit; frozen when stopped or under reduced motion.
   useEffect(() => {
-    if (reduced.current || !live || paused || step === 1 || step === 4) return;
+    if (reduced.current || !live || !playing || step === 1 || step === 4) return;
     const t = window.setInterval(() => setLeft((s) => Math.max(0, s - 1)), 1000);
     return () => window.clearInterval(t);
-  }, [live, paused, step]);
+  }, [live, playing, step]);
 
   const select = (n: Step, focus = false) => {
     setPlaying(false);
@@ -159,10 +172,27 @@ export function HeroTerminalDemo() {
 
   const done = !playing && !paused && step === 4;
   const toggle = () => {
+    if (reduced.current) {
+      if (step === 4) return start();
+      setLive(true);
+      setPlaying(false);
+      setPaused(false);
+      setStep((s) => (s + 1) as Step);
+      return;
+    }
     if (done) return start();
     setPaused(playing);
     setPlaying(!playing);
   };
+  const transportLabel = isReduced
+    ? step === 4
+      ? 'Start over'
+      : 'Next step'
+    : done
+      ? 'Run again'
+      : playing
+        ? 'Pause'
+        : 'Play';
   const shown = LINES.filter((l) => l.step <= step);
   const caption = STEPS[step - 1].caption;
   const attrs = { 'data-step': step, 'data-live': live ? '' : undefined, 'data-paused': paused ? '' : undefined };
@@ -173,9 +203,9 @@ export function HeroTerminalDemo() {
     <>
       <figure className="bench hero-tag" {...attrs}>
         <CutCopy runId={runId} />
-        <div className="tag -mt-3 rotate-[2.5deg]">
+        <div className="tag -mt-3 rotate-[1.25deg] sm:rotate-[2.5deg]">
           <span
-            className="absolute -top-[11px] left-1/2 h-5 w-5 -translate-x-1/2 rounded-full border-[2.5px] border-[var(--tag-ink)] bg-[var(--paper)]"
+            className="absolute -top-[11px] left-1/2 h-5 w-5 -translate-x-1/2 rounded-full border-[2.5px] border-[var(--tag-ink)] bg-[var(--paper)] ring-1 ring-[var(--brass-wash)]"
             aria-hidden="true"
           />
           <div className="flex items-end justify-between gap-3 border-b-[2.5px] border-[var(--tag-ink)] px-5 pt-5 pb-2">
@@ -221,7 +251,7 @@ export function HeroTerminalDemo() {
               <dt className="tag-key">Token</dt>
               <dd className="mono text-[0.8125rem] tracking-[0.06em]">
                 {step >= 2 ? (
-                  <span className="fill-in" data-from="2">
+                  <span className="fill-in">
                     per-run · 127.0.0.1:35013
                   </span>
                 ) : (
@@ -232,19 +262,19 @@ export function HeroTerminalDemo() {
           </dl>
           <div className="flex min-h-[5.5rem] items-center justify-end px-4 pt-3.5 pb-3">
             {step === 4 && (
-              <p className="stamp stamp-void" data-from="4">
+              <p className="stamp stamp-void">
                 Void on exit
               </p>
             )}
           </div>
         </div>
-        <figcaption className="code-caps mt-6 text-[var(--muted)]">
-          Fig. 1b · The cut copy: a temporary login that stops working at exit, or at max_ttl (8 hours by default)
+        <figcaption className="mt-6 text-[0.8125rem] leading-snug text-[var(--muted)]">
+          <span className="code-caps">Fig. 1b · </span>The cut copy: a temporary login that stops working at exit, or after 8 hours by default
         </figcaption>
       </figure>
 
       <div className="bench hero-term term" {...attrs}>
-        <div className="term-bar">
+        <div className="term-bar js-only">
           <div role="tablist" aria-label="Run steps" className="flex flex-wrap gap-1">
             {STEPS.map((s, i) => (
               <button
@@ -271,7 +301,7 @@ export function HeroTerminalDemo() {
             className="btn btn-term"
             onClick={toggle}
           >
-            {done ? 'Run again' : playing ? 'Pause' : 'Play'}
+            {transportLabel}
           </button>
         </div>
         <div
@@ -279,22 +309,22 @@ export function HeroTerminalDemo() {
           role="tabpanel"
           aria-labelledby={`run-tab-${step}`}
           tabIndex={0}
-          className="term-body min-h-[17.5rem]"
         >
-          {shown.map((l, i) => (
-            <div
-              key={`${runId}-${i}`}
-              className={`${l.cls ?? ''} ${l.step === step ? 'fill-in' : ''}`}
-              style={at(i - shown.findIndex((x) => x.step === step))}
-              data-from={l.step > 1 ? l.step : undefined}
-            >
-              {l.text}
-            </div>
-          ))}
+          <div className="term-body min-h-[17.5rem]">
+            {shown.map((l, i) => (
+              <div
+                key={`${runId}-${i}`}
+                className={`${l.cls ?? ''} ${l.step === step ? 'fill-in' : ''}`}
+                style={at(i - shown.findIndex((x) => x.step === step))}
+              >
+                {l.text}
+              </div>
+            ))}
+          </div>
+          <p className="border-t border-[var(--term-rule)] px-4 py-2.5 text-[0.8125rem] leading-snug text-[var(--term-dim)]">
+            {caption} <span className="whitespace-nowrap">Simulated run.</span>
+          </p>
         </div>
-        <p className="border-t border-[var(--term-rule)] px-4 py-2.5 text-[0.8125rem] leading-snug text-[var(--term-dim)]">
-          {caption} <span className="whitespace-nowrap">Simulated run.</span>
-        </p>
       </div>
     </>
   );

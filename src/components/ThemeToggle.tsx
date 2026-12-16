@@ -25,15 +25,16 @@ export function ThemeToggle() {
     }
   };
 
-  const label = theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme';
+  const isDark = theme === 'dark';
+  const title = isDark ? 'Switch to light theme' : 'Switch to dark theme';
 
   return (
     <button
       type="button"
       onClick={toggle}
-      aria-label={label}
-      aria-pressed={theme === 'dark'}
-      title={label}
+      aria-label="Dark theme"
+      aria-pressed={isDark}
+      title={title}
       className="btn header-icon-btn w-9 shrink-0 !px-0"
     >
       <svg
