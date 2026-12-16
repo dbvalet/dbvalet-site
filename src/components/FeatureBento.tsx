@@ -107,12 +107,6 @@ const SIGNALS: SignalSpec[] = [
     behavior: 'Terminal hangup forwards to the child, ends sessions, drops login, and exits 129.',
   },
   {
-    id: 'sigkill',
-    keycap: 'SIGKILL',
-    exitCode: 'gc sweep',
-    behavior: 'Proxy dies immediately, password expires in <=15m, and dbvalet gc sweeps the role.',
-  },
-  {
     id: 'maxttl',
     keycap: 'max_ttl',
     exitCode: 'cut off',
@@ -145,20 +139,9 @@ export function FeatureBento() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <section id="capabilities" className="border-t border-[var(--border-hairline)] py-20 sm:py-26">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl">
-            <p className="eyebrow">04 / Built for real workflows</p>
-            <h2 className="display-section mt-3 text-3xl font-medium tracking-tight text-[var(--text-primary)] sm:text-4xl">
-              Audited, signal-safe, and attested.{' '}
-              <span className="text-[var(--text-muted)]">
-                Every run leaves a redacted local trail, hands back created tables on exit, and ships with SLSA provenance.
-              </span>
-            </h2>
-          </div>
-
+      <div>
           {/* Asymmetric 12-col Feature Bento */}
-          <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
             {/* Tile 1 (Span 7): Interactive dbvalet log Run Audit Inspector */}
             <SpotlightCard className="surface-panel specular-top flex flex-col justify-between rounded-2xl p-6 lg:col-span-7">
               <div>
@@ -459,8 +442,7 @@ export function FeatureBento() {
               </div>
             </SpotlightCard>
           </div>
-        </div>
-      </section>
+      </div>
     </MotionConfig>
   );
 }

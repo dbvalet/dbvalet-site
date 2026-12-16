@@ -95,20 +95,9 @@ export function SecurityBento() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <section id="security" className="border-t border-[var(--border-hairline)] py-20 sm:py-26">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl">
-            <p className="eyebrow">06 / Promises &amp; interactive labs</p>
-            <h2 className="display-section mt-3 text-3xl font-medium tracking-tight text-[var(--text-primary)] sm:text-4xl">
-              Clear guarantees, honest boundaries.{' '}
-              <span className="text-[var(--text-muted)]">
-                Toggle the fail-closed rules below or trigger a crash sweep to see what dbvalet enforces.
-              </span>
-            </h2>
-          </div>
-
+      <div>
           {/* Row 1: Two Interactive Micro-Labs (no terminal-box fatigue) */}
-          <div className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             {/* Lab A: Interactive doctor pre-flight gate */}
             <SpotlightCard className="surface-panel specular-top flex flex-col justify-between rounded-2xl p-6">
               <div>
@@ -383,8 +372,7 @@ export function SecurityBento() {
               </div>
             ))}
           </div>
-        </div>
-      </section>
+      </div>
     </MotionConfig>
   );
 }
