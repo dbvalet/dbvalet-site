@@ -25,7 +25,8 @@ import PlateHead from './PlateHead.astro';
               <pre class="mono mt-2 overflow-x-auto border border-[var(--rule-soft)] bg-[var(--paper-raised)] px-3 py-2 text-[0.78rem] leading-relaxed text-[var(--ink)]">{`REVOKE CONNECT ON DATABASE <db> FROM dbvalet_reader;
 REVOKE USAGE ON SCHEMA public FROM dbvalet_reader;
 REVOKE SELECT ON ALL TABLES IN SCHEMA public FROM dbvalet_reader;
-ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE SELECT ON TABLES FROM dbvalet_reader;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public
+  REVOKE SELECT ON TABLES FROM dbvalet_reader;
 DROP ROLE dbvalet_reader;`}</pre>
             </li>
             <li>

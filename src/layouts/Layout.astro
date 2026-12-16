@@ -67,14 +67,17 @@ const ogImageAlt = 'A brass master key tied to a paper claim tag: Reader, holder
           if (!code) return;
           const text = (code.textContent || '').trim();
           const status = wrap.querySelector('[role="status"]');
+          const origAria = btn.getAttribute('aria-label') || `Copy ${text}`;
           const done = (state, label, msg) => {
             btn.setAttribute('data-state', state);
             btn.textContent = label;
+            btn.setAttribute('aria-label', state === 'copied' ? 'Copied install command' : `${label} to copy`);
             if (status) status.textContent = msg;
             window.setTimeout(() => {
               if (!wrap.hasAttribute('data-hydrated')) {
                 btn.setAttribute('data-state', 'idle');
                 btn.textContent = 'Copy';
+                btn.setAttribute('aria-label', origAria);
                 if (status) status.textContent = '';
               }
             }, 1800);
