@@ -22,6 +22,25 @@ const themed = [
 const fixed = ["term-bg", "term-text", "term-dim", "tag-paper", "tag-ink"];
 const hex = "(#[0-9a-fA-F]{6})";
 const rootBlock = source.split(":root {")[1]?.split("}")[0] ?? "";
+const inverseBlock = source.split(".inverse {")[1]?.split("}")[0] ?? "";
+const inverseRequired = [
+  "paper",
+  "paper-raised",
+  "ink",
+  "ink-2",
+  "muted",
+  "rule",
+  "rule-soft",
+  "brass",
+  "ok",
+  "warn",
+  "stamp-red",
+];
+for (const key of inverseRequired) {
+  if (!new RegExp("--" + key + ":\\s*light-dark\\(" + hex + ",\\s*" + hex + "\\);").test(inverseBlock)) {
+    throw new Error("Missing .inverse token --" + key);
+  }
+}
 function palette(theme) {
   return themed
     .map((key) => {

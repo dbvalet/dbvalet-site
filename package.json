@@ -11,6 +11,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "verify": "npm run check && npm run build && node scripts/design.mjs",
     "astro": "astro"
   },
   "dependencies": {
