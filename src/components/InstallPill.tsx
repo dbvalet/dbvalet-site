@@ -61,7 +61,9 @@ export function InstallPill() {
           ))}
         </div>
         <span className="code-caps pb-1.5 !text-[0.75rem] text-[var(--muted)]">
-          macOS &amp; Linux
+          {/* narrow phones: two stacked lines, no dangling separator */}
+          macOS &amp; Linux<span className="hidden min-[400px]:inline"> · </span>
+          <span className="block min-[400px]:inline">PostgreSQL 15+</span>
         </span>
       </div>
       <div className="ticket">

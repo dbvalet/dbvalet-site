@@ -107,6 +107,18 @@ body {
   outline-offset: -6px;
 }
 
+/* Hero before hydration: the server renders the finished run (no JS, reduced motion).
+   Animated visitors see step 1 instead, where the run starts, so it never visibly resets.
+   Unlayered so it beats Tailwind's .invisible. data-s = the step an element belongs to. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js :is(.hero-tag, .hero-term):not([data-mounted]) :is(.term-bar, [data-s]:not([data-s="1"])) {
+    visibility: hidden;
+  }
+  html.js :is(.hero-tag, .hero-term):not([data-mounted]) [data-s="1"] {
+    visibility: visible;
+  }
+}
+
 a {
   text-underline-offset: 0.2em;
   text-decoration-thickness: 1px;
@@ -364,11 +376,11 @@ a {
     transition: transform 160ms var(--ease-out);
   }
 
-  /* Plate 01: the plate on the left, the bench on the right; on a phone the ticket leads Screen 1 and the claim tag sits above its terminal */
+  /* Plate 01: the plate on the left, the bench on the right; on a phone the ticket leads Screen 1, then the master (1a), the claim tag (1b) and its terminal */
   .hero-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "head" "h1" "lede" "install" "tag" "term" "master";
+    grid-template-areas: "head" "h1" "lede" "install" "master" "tag" "term";
     gap: 0.875rem;
     padding: 1.5rem 1rem 3.5rem;
   }
