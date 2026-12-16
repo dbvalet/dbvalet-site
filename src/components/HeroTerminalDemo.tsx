@@ -120,7 +120,24 @@ export function HeroTerminalDemo() {
     const mq = matchMedia('(prefers-reduced-motion: reduce)');
     reduced.current = mq.matches;
     setIsReduced(mq.matches);
-    if (!mq.matches) start();
+    let io: IntersectionObserver | undefined;
+    if (!mq.matches) {
+      const term = document.querySelector('.hero-term');
+      if (term && typeof IntersectionObserver !== 'undefined') {
+        io = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((e) => e.isIntersecting)) {
+              io?.disconnect();
+              start();
+            }
+          },
+          { threshold: 0.4 },
+        );
+        io.observe(term);
+      } else {
+        start();
+      }
+    }
     const onChange = (e: MediaQueryListEvent) => {
       reduced.current = e.matches;
       setIsReduced(e.matches);
@@ -130,7 +147,10 @@ export function HeroTerminalDemo() {
       }
     };
     mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
+    return () => {
+      mq.removeEventListener('change', onChange);
+      io?.disconnect();
+    };
   }, []);
 
   useEffect(() => {
@@ -195,8 +215,6 @@ export function HeroTerminalDemo() {
       : playing
         ? 'Pause'
         : 'Play';
-  const shown = LINES.filter((l) => l.step <= step);
-  const caption = STEPS[step - 1].caption;
   const attrs = { 'data-step': step, 'data-live': live ? '' : undefined, 'data-paused': paused ? '' : undefined };
   // Ink-in order within a step: 50ms apart.
   const at = (i: number) => ({ '--i': i }) as React.CSSProperties;
@@ -223,12 +241,20 @@ export function HeroTerminalDemo() {
                 </dd>
               </div>
               <div>
-                <dt className="tag-key">{step === 4 ? 'Stopped at exit' : 'Max run time left'}</dt>
+                <dt className="tag-key grid">
+                  {/* both labels keep their space so the tag never changes height between steps */}
+                  <span className={`[grid-area:1/1] ${step === 4 ? 'invisible' : ''}`} aria-hidden={step === 4 || undefined}>
+                    Max run time left
+                  </span>
+                  <span className={`[grid-area:1/1] ${step === 4 ? '' : 'invisible'}`} aria-hidden={step !== 4 || undefined}>
+                    Dropped after
+                  </span>
+                </dt>
                 <dd className="mono tabular fill-in text-xl font-semibold" style={at(1)}>
                   {step === 1 ? (
                     <span className="text-[var(--tag-muted)]">not yet</span>
                   ) : step === 4 ? (
-                    <span className="text-[var(--tag-red)]">0:00:00</span>
+                    '9m 41s'
                   ) : (
                     clock(left)
                   )}
@@ -313,18 +339,27 @@ export function HeroTerminalDemo() {
           tabIndex={0}
         >
           <div className="term-body min-h-[17.5rem]">
-            {shown.map((l, i) => (
+            {LINES.map((l, i) => (
               <div
                 key={`${runId}-${i}`}
-                className={`${l.cls ?? ''} ${l.step === step ? 'fill-in' : ''}`}
-                style={at(i - shown.findIndex((x) => x.step === step))}
+                className={`${l.cls ?? ''} ${l.step === step ? 'fill-in' : ''} ${l.step > step ? 'invisible' : ''}`}
+                style={at(i - LINES.findIndex((x) => x.step === step))}
+                aria-hidden={l.step > step || undefined}
               >
                 {l.text}
               </div>
             ))}
           </div>
-          <p className="border-t border-[var(--term-rule)] px-4 py-2.5 text-[0.8125rem] leading-snug text-[var(--term-dim)]">
-            {caption} <span className="whitespace-nowrap">Simulated run.</span>
+          <p className="grid border-t border-[var(--term-rule)] px-4 py-2.5 text-[0.8125rem] leading-snug text-[var(--term-dim)]">
+            {STEPS.map((s, i) => (
+              <span
+                key={s.n}
+                className={`[grid-area:1/1] ${i + 1 === step ? '' : 'invisible'}`}
+                aria-hidden={i + 1 !== step || undefined}
+              >
+                {s.caption} <span className="whitespace-nowrap">Simulated run.</span>
+              </span>
+            ))}
           </p>
         </div>
       </div>

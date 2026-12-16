@@ -290,7 +290,7 @@ a {
 
   .link {
     text-decoration: underline;
-    text-decoration-color: var(--rule-soft);
+    text-decoration-color: var(--muted);
     transition: text-decoration-color 140ms var(--ease-out);
   }
 
@@ -523,6 +523,11 @@ a {
     color: var(--ink);
   }
 
+  .ticket-cmd code {
+    user-select: all;
+    -webkit-user-select: all;
+  }
+
   .ticket-cmd code[data-wrap="true"] {
     white-space: normal;
     line-height: 1.45;
@@ -531,7 +536,7 @@ a {
   .ticket-copy {
     position: relative;
     flex: none;
-    min-width: 6.5rem;
+    min-width: 8.5rem;
     min-height: 3.25rem;
     padding: 0 1.25rem;
     border-left: 2px dashed var(--rule);
@@ -773,6 +778,10 @@ a {
   }
 
   /* FAQ in the form's vocabulary */
+  .faq code {
+    overflow-wrap: anywhere;
+  }
+
   .faq summary {
     list-style: none;
     cursor: pointer;

@@ -28,7 +28,7 @@ const mobileLinks = [{ href: '#install', label: 'Install' }, ...links];
         target="_blank"
         rel="noreferrer"
         aria-label={`Version ${VERSION} release on GitHub`}
-        class="cat-pill code-caps hidden shrink-0 items-center gap-0.5 border-[1.5px] border-[var(--rule)] px-1.5 py-0.5 !text-[0.75rem] !tracking-[0.06em] min-[360px]:inline-flex min-[440px]:gap-1 min-[440px]:!tracking-[0.16em] sm:px-2 sm:py-1"
+        class="cat-pill code-caps hidden shrink-0 items-center gap-0.5 border-[1.5px] border-[var(--rule)] px-1.5 py-0.5 !text-[0.75rem] !tracking-[0.06em] min-[420px]:inline-flex min-[440px]:gap-1 min-[440px]:!tracking-[0.16em] sm:px-2 sm:py-1"
       >
         <span>v{VERSION}</span>
         <span aria-hidden="true">↗</span>
@@ -44,12 +44,12 @@ const mobileLinks = [{ href: '#install', label: 'Install' }, ...links];
     </nav>
 
     <div class="flex shrink-0 items-center gap-1 min-[390px]:gap-1.5 sm:gap-2">
-      <a href="#install" class="btn btn-ink hidden !px-3.5 min-[520px]:inline-flex">Install</a>
+      <a href="#install" class="btn btn-ink !px-3.5">Install</a>
       <a
         href="https://github.com/dbvalet/dbvalet"
         target="_blank"
         rel="noreferrer"
-        class="btn header-icon-btn w-9 !px-0 sm:w-auto sm:!px-2.5"
+        class="btn header-icon-btn hidden w-9 !px-0 min-[520px]:inline-flex sm:w-auto sm:!px-2.5"
         aria-label="dbvalet on GitHub"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -79,6 +79,17 @@ const mobileLinks = [{ href: '#install', label: 'Install' }, ...links];
                 </a>
               </li>
             ))}
+            <li class="border-t border-[var(--rule-soft)] min-[520px]:hidden">
+              <a
+                href="https://github.com/dbvalet/dbvalet"
+                target="_blank"
+                rel="noreferrer"
+                class="flex min-h-11 items-center justify-between px-4 text-[0.9375rem] text-[var(--ink)]"
+              >
+                <span>GitHub</span>
+                <span class="code-caps text-[var(--muted)]" aria-hidden="true">↗</span>
+              </a>
+            </li>
           </ul>
         </nav>
       </details>

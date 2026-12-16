@@ -12,6 +12,7 @@ type MethodId = (typeof METHODS)[number]['id'];
 export function InstallPill() {
   const [method, setMethod] = useState<MethodId>('brew');
   const [canScrollRight, setCanScrollRight] = useState(false);
+  const [scrollable, setScrollable] = useState(false);
   const { state, manualLabel, status, copy, reset } = useCopy(1800);
   const scrollRef = useRef<HTMLDivElement>(null);
   const commandRef = useRef<HTMLElement>(null);
@@ -21,6 +22,7 @@ export function InstallPill() {
     const el = scrollRef.current;
     if (!el) return;
     setCanScrollRight(el.scrollWidth - el.clientWidth - el.scrollLeft > 2);
+    setScrollable(el.scrollWidth - el.clientWidth > 2);
   };
 
   useEffect(() => {
@@ -64,7 +66,12 @@ export function InstallPill() {
       </div>
       <div className="ticket">
         <div className="ticket-cmd-wrap">
-          <div ref={scrollRef} className="ticket-cmd" tabIndex={0} onScroll={updateOverflow}>
+          <div
+            ref={scrollRef}
+            className="ticket-cmd"
+            onScroll={updateOverflow}
+            {...(scrollable ? { tabIndex: 0, role: 'region', 'aria-label': 'Install command' } : {})}
+          >
             <code ref={commandRef} className="mono" data-wrap={method === 'cargo' ? 'true' : undefined}>
               {method === 'cargo' ? (
                 <>
@@ -104,8 +111,8 @@ export function InstallPill() {
       </div>
       {method === 'cargo' && (
         <p className="mt-2 text-[0.8125rem] leading-relaxed text-[var(--muted)]">
-          On Linux, install the D-Bus headers first:{' '}
-          <code className="mono text-[var(--ink-2)]">sudo apt install libdbus-1-dev pkg-config</code>
+          Needs Rust 1.98 or later. On Linux, install the D-Bus headers first (Debian and Ubuntu:{' '}
+          <code className="mono text-[var(--ink-2)]">sudo apt install libdbus-1-dev pkg-config</code>).
         </p>
       )}
       <noscript>

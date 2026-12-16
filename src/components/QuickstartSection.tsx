@@ -144,8 +144,8 @@ export function QuickstartSection() {
       </ol>
 
       <div id="qs-panel" role="tabpanel" aria-labelledby={`qs-tab-${step.id}`} className="flex flex-col gap-4 lg:col-span-7">
-        <p className="max-w-[58ch] text-[1rem] leading-relaxed text-[var(--ink-2)]">{step.description}</p>
-        <div className="term flex flex-col">
+        <p className="order-1 max-w-[58ch] text-[1rem] leading-relaxed text-[var(--ink-2)]">{step.description}</p>
+        <div className="term order-3 flex flex-col">
           <div className="term-bar">
             <code className="mono min-w-0 flex-1 basis-full py-1 text-[0.8125rem] break-words text-[var(--term-text)] sm:basis-0">
               <span className="t-dim select-none">$ </span>
@@ -189,12 +189,12 @@ export function QuickstartSection() {
           </p>
         </div>
         {step.file && (
-          <div className="border-[1.5px] border-[var(--rule)] bg-[var(--paper-raised)]">
+          <div className="order-2 border-[1.5px] border-[var(--rule)] bg-[var(--paper-raised)]">
             <div className="flex items-center justify-between gap-3 border-b border-[var(--rule-soft)] px-4 py-2">
               <span className="mono text-[0.8125rem] font-semibold text-[var(--ink)]">{step.file.name}</span>
               <span className="code-caps text-[var(--muted)]">Committed config</span>
             </div>
-            <pre className="mono overflow-x-auto px-4 py-3 text-[0.8125rem] leading-relaxed text-[var(--ink)]">
+            <pre className="mono whitespace-pre-wrap break-words px-4 py-3 text-[0.8125rem] leading-relaxed text-[var(--ink)]">
               {step.file.lines.map((l, i) => (
                 <div key={i} className={l.accent ? 'text-[var(--brass)]' : undefined}>
                   {l.text || ' '}
@@ -213,8 +213,8 @@ export function QuickstartSection() {
                 <span className="display text-[2rem] leading-none text-[var(--muted)]">{i + 1}</span>
                 <h3 className="display text-[1.5rem] leading-tight">{s.label}</h3>
               </div>
-              <p className="max-w-[58ch] text-[1rem] leading-relaxed text-[var(--ink-2)]">{s.description}</p>
-              <div className="term flex flex-col">
+              <p className="order-1 max-w-[58ch] text-[1rem] leading-relaxed text-[var(--ink-2)]">{s.description}</p>
+              <div className="term order-3 flex flex-col">
                 <div className="term-bar">
                   <code className="mono py-1 text-[0.8125rem] break-words text-[var(--term-text)]">
                     <span className="t-dim select-none">$ </span>
@@ -228,14 +228,17 @@ export function QuickstartSection() {
                     </div>
                   ))}
                 </div>
+                <p className="border-t border-[var(--term-rule)] px-4 py-2 text-[0.8125rem] text-[var(--term-dim)]">
+                  Simulated output.
+                </p>
               </div>
               {s.file && (
-                <div className="border-[1.5px] border-[var(--rule)] bg-[var(--paper-raised)]">
+                <div className="order-2 border-[1.5px] border-[var(--rule)] bg-[var(--paper-raised)]">
                   <div className="flex items-center justify-between gap-3 border-b border-[var(--rule-soft)] px-4 py-2">
                     <span className="mono text-[0.8125rem] font-semibold text-[var(--ink)]">{s.file.name}</span>
                     <span className="code-caps text-[var(--muted)]">Committed config</span>
                   </div>
-                  <pre className="mono overflow-x-auto px-4 py-3 text-[0.8125rem] leading-relaxed text-[var(--ink)]">
+                  <pre className="mono whitespace-pre-wrap break-words px-4 py-3 text-[0.8125rem] leading-relaxed text-[var(--ink)]">
                     {s.file.lines.map((l, j) => (
                       <div key={j} className={l.accent ? 'text-[var(--brass)]' : undefined}>
                         {l.text || ' '}
