@@ -26,6 +26,12 @@ const NON_CLAIMS = [
   'PostgreSQL 14 (EOL) is refused; Supabase shared pooler (Supavisor) is unsupported in v0.1.',
 ];
 
+const NON_CLAIM_LINKS = [
+  { label: 'SECURITY.md', href: 'https://github.com/dbvalet/dbvalet/blob/main/SECURITY.md' },
+  { label: 'Source', href: 'https://github.com/dbvalet/dbvalet' },
+  { label: 'Report a vulnerability', href: 'https://github.com/dbvalet/dbvalet/security' },
+];
+
 const PROOF_TILES = [
   { label: 'License', value: 'Apache-2.0' },
   { label: 'Memory safety', value: 'unsafe_code = "forbid"' },
@@ -348,6 +354,19 @@ export function SecurityBento() {
                   </li>
                 ))}
               </ul>
+              <p className="mt-5 flex flex-wrap gap-x-4 gap-y-1 border-t border-[var(--border-hairline)] pt-4 text-xs text-[var(--text-muted)]">
+                {NON_CLAIM_LINKS.map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline underline-offset-2 hover:text-[var(--text-primary)]"
+                  >
+                    {link.label}
+                  </a>
+                ))}
+              </p>
             </div>
           </div>
 
