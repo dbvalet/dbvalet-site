@@ -35,7 +35,7 @@ const NON_CLAIM_LINKS = [
 const PROOF_TILES = [
   { label: 'License', value: 'Apache-2.0' },
   { label: 'Memory safety', value: 'unsafe_code = "forbid"' },
-  { label: 'Telemetry', value: 'Zero outbound calls' },
+  { label: 'Telemetry', value: 'No telemetry' },
   { label: 'Release binaries', value: 'SLSA attested' },
 ];
 
@@ -225,7 +225,7 @@ export function SecurityBento() {
                       {crashPhase === 'running'
                         ? '+15m TTL'
                         : crashPhase === 'killed'
-                          ? 'Expired'
+                          ? 'Expires ≤15m'
                           : 'Dropped'}
                     </div>
                   </div>
@@ -255,7 +255,7 @@ export function SecurityBento() {
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-4">
                 <span className="font-mono-code text-xs text-[var(--text-muted)]">
                   {crashPhase === 'running' && 'dbvalet_f3oxlbbh7hr266nv active'}
-                  {crashPhase === 'killed' && 'SIGKILL received · password expired · queued in ledger'}
+                  {crashPhase === 'killed' && 'SIGKILL received · password expires ≤15m · queued in ledger'}
                   {crashPhase === 'swept' && 'DROP ROLE confirmed · 0 leftover logins'}
                 </span>
 

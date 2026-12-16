@@ -38,7 +38,7 @@ const RUNS: RunEntry[] = [
       { ts: '14:08:21Z', sql: 'SELECT status, count(*) FROM orders GROUP BY 1;' },
       {
         ts: '14:08:26Z',
-        sql: "SET app.session_token = '[REDACTED]';",
+        sql: "CREATE ROLE dbvalet_f3oxlbbh7hr266nv LOGIN PASSWORD '[REDACTED]';",
         redacted: true,
       },
     ],
@@ -328,7 +328,7 @@ export function FeatureBento() {
               </div>
 
               <div className="mt-5 border-t border-[var(--border-hairline)] pt-3.5 font-mono-code text-[11px] text-[var(--text-muted)]">
-                Zero orphaned tables · clean role teardown every time
+                Objects handed back to the group role · login dropped on exit
               </div>
             </SpotlightCard>
 
@@ -398,7 +398,7 @@ export function FeatureBento() {
                   <ShieldCheck className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
-                  Compiled with unsafe_code = &quot;forbid&quot; and signed via GitHub SLSA build provenance on every tagged release.
+                  Compiled with unsafe_code = &quot;forbid&quot; and attested with GitHub build provenance on every tagged release.
                 </p>
 
                 <div className="mt-4 flex flex-wrap gap-1.5">

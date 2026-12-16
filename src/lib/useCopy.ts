@@ -28,6 +28,7 @@ export function useCopy(resetMs = 1600) {
       next = 'manual';
     }
     setState(next);
+    window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setState('idle'), next === 'copied' ? resetMs : 4000);
   };
 
