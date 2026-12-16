@@ -109,7 +109,7 @@ All three are self-hosted Latin subsets under OFL-1.1. Hierarchy comes from scal
 - Each section is a **plate**: a 1.5px ink rule across the top, 4.5rem above the content and 5rem below.
 - The hero is one grid. From 1024px it has three columns (40%, the bench, 20.5rem for the claim tag). The left plate is ruled off on its right, and from 1280px the tag spans both rows. On a phone the order is plate number, H1, lede, ticket, claim tag, terminal, master drawing, so the ticket sits on the first screen and the claim tag stays directly above its terminal.
 - Figure sets sit in one ruled box split by 1.5px dividers, three across from 1024px.
-- The page must fit at 320px without horizontal scroll. The install command never wraps.
+- The page must fit at 320px without horizontal scroll. The Brew command never wraps; the Cargo command breaks only after slashes in its URL.
 
 ## Elevation & Depth
 

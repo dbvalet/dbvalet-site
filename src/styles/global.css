@@ -523,6 +523,11 @@ a {
     color: var(--ink);
   }
 
+  .ticket-cmd code {
+    user-select: all;
+    -webkit-user-select: all;
+  }
+
   .ticket-cmd code[data-wrap="true"] {
     white-space: normal;
     line-height: 1.45;
@@ -773,6 +778,10 @@ a {
   }
 
   /* FAQ in the form's vocabulary */
+  .faq code {
+    overflow-wrap: anywhere;
+  }
+
   .faq summary {
     list-style: none;
     cursor: pointer;
