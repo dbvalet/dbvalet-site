@@ -141,7 +141,7 @@ Reuse what exists: `PlateHead`, `InstallPill`, `HeroTerminalDemo`, `BoundaryPlay
 - **Links** (`.link`): underline in `--rule-soft`, turning to the text color on hover.
 - **Trust line**: a paragraph between two 2px brass-wash rules, used once for the admin-login fact under the ticket.
 - **FAQ** (`.faq`): `details` with a plus mark that turns 45deg when open.
-- **Header**: a 56px sticky bar under a 1.5px rule with the wordmark, the version pill (`v0.2.0` from `src/lib/release.ts`, from 420px so it never collides with Install, with `↗` external mark), nav from 1024px with plain labels (Break-ins, Quickstart, How it works, Works with, Limits, FAQ; the metaphor stays in the plate headings) (native `<details>` jump menu below 1024px including `#install`, inverted open state, Escape and outside-click dismiss), the Install button, GitHub and the theme toggle (which rotates 180deg in dark mode with static `aria-label="Dark theme"` and `aria-pressed`).
+- **Header**: a 56px sticky bar under a 1.5px rule with the wordmark, the version pill (`v0.2.0` from `src/lib/release.ts`, from 420px so it never collides with Install, with `↗` external mark), nav from 1024px with plain labels (Proof, Quickstart, How it works, Works with, Limits, FAQ; active section gets ink text and brass underline, hover gets ink underline) (native `<details>` jump menu below 1024px including `#install`, inverted open state, Escape and outside-click dismiss), the Install button, GitHub and the theme toggle (which rotates 180deg in dark mode, tracks live OS `prefers-color-scheme` changes when unsaved, and uses static `aria-label="Dark theme"` and `aria-pressed`).
 
 ### Motion
 

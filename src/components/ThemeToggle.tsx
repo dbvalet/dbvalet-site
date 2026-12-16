@@ -12,7 +12,17 @@ function currentTheme(): Theme {
 export function ThemeToggle() {
   const [theme, setTheme] = useState<Theme | null>(null);
 
-  useEffect(() => setTheme(currentTheme()), []);
+  useEffect(() => {
+    setTheme(currentTheme());
+    const mq = matchMedia('(prefers-color-scheme: dark)');
+    const onChange = () => {
+      if (!document.documentElement.hasAttribute('data-theme')) {
+        setTheme(mq.matches ? 'dark' : 'light');
+      }
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   const toggle = () => {
     const next: Theme = currentTheme() === 'dark' ? 'light' : 'dark';
