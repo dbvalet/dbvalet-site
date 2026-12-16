@@ -1,0 +1,17 @@
+---
+interface Props {
+  num: string;
+  name: string;
+  title: string;
+  id: string;
+}
+
+const { num, name, title, id } = Astro.props;
+---
+
+<div class="runhead code-caps" aria-hidden="true">
+  <span>Plate {num}</span>
+  <span>{name}</span>
+</div>
+<h2 id={id} class="display h-plate mt-10 max-w-[18ch]">{title}</h2>
+<slot />

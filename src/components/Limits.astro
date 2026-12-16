@@ -1,0 +1,81 @@
+---
+import PlateHead from './PlateHead.astro';
+
+const limits = [
+  {
+    title: 'A hostile process running as you',
+    text: 'The agent runs as your OS user, so it could run dbvalet itself, edit dbvalet.toml or read the keychain. On Linux, Secret Service gives any process in your unlocked session the stored secrets without a prompt. If you need that boundary, run the agent as a different OS user, or in a container or VM without access to your keychain.',
+  },
+  {
+    title: 'Anything its grants allow',
+    text: 'dbvalet is not a SQL firewall. The proxy forwards statements without filtering them, and the login can do what its group role is granted, plus anything granted to PUBLIC. A write role can still DELETE, so give it only the grants you’d give the agent.',
+  },
+  {
+    title: 'A direct connection during the run',
+    text: 'After ALTER ROLE … PASSWORD the agent can skip the proxy until the run ends (Fig. 2b). Your pg_hba.conf, firewalls and security groups decide whether it can reach the database directly.',
+  },
+  {
+    title: 'Supabase’s shared pooler',
+    text: 'Supavisor isn’t supported. Use the direct connection; on Supabase’s free plan the direct host requires IPv6.',
+  },
+  {
+    title: 'Two databases on one server',
+    text: 'dbvalet_reader belongs to the whole PostgreSQL server. Set up two databases on one server and each admin login can read the other’s tables if it can connect there. Use a separate server, or a group role you create for each database.',
+  },
+];
+
+const docs = [
+  { label: 'SECURITY.md', href: 'https://github.com/dbvalet/dbvalet/blob/main/SECURITY.md' },
+  { label: 'Source', href: 'https://github.com/dbvalet/dbvalet' },
+  { label: 'Report a vulnerability', href: 'https://github.com/dbvalet/dbvalet/security' },
+];
+---
+
+<section id="limits" aria-labelledby="limits-title" class="plate">
+  <div class="mx-auto max-w-[90rem] px-4 sm:px-6 lg:px-12">
+    <PlateHead num="06" name="Limits" id="limits-title" title="What a valet key can’t stop." />
+    <p class="lede mt-5">
+      dbvalet protects against the password leaking by accident: an agent that prints its environment or logs a connection string. These it doesn’t stop.
+    </p>
+
+    <div class="mt-12 grid gap-10 lg:grid-cols-12">
+      <ol class="border-t-[1.5px] border-[var(--rule)] lg:col-span-8">
+        {
+          limits.map((l, i) => (
+            <li class="grid gap-x-6 gap-y-1 border-b border-[var(--rule-soft)] py-5 sm:grid-cols-[4rem_1fr]">
+              <span class="display text-[1.375rem] leading-none text-[var(--stamp-red)]" aria-hidden="true">
+                6.{i + 1}
+              </span>
+              <div>
+                <h3 class="display text-[1.5rem] leading-tight">{l.title}</h3>
+                <p class="mt-1.5 max-w-[68ch] text-[0.9375rem] leading-relaxed text-[var(--ink-2)]">{l.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+      <aside aria-labelledby="limits-docs" class="lg:col-span-4">
+        <div class="border-[1.5px] border-[var(--rule)] p-5 sm:p-6">
+          <h3 id="limits-docs" class="display text-[1.5rem] leading-tight">Read the fine print</h3>
+          <ul class="mt-4 flex flex-col">
+            {
+              docs.map((d) => (
+                <li class="border-t border-[var(--rule-soft)]">
+                  <a href={d.href} target="_blank" rel="noreferrer" class="flex min-h-11 items-center justify-between gap-3 py-2 hover:text-[var(--brass)]">
+                    <span>{d.label}</span>
+                    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                      <path d="M5 11L11 5M6 5h5v5" />
+                    </svg>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <p class="mt-4 border-t border-[var(--rule-soft)] pt-4 text-[0.9375rem] leading-relaxed text-[var(--ink-2)]">
+            What it does promise: no telemetry of any kind, and every run logged locally with its time, command, role and SQL.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
