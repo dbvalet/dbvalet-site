@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import {
   ArrowRight,
@@ -10,6 +10,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import { ClaudeIcon, CodexIcon, GrokBuildIcon } from './EcosystemIcons';
+import { useCopy } from '../lib/useCopy';
 import { SpotlightCard } from './SpotlightCard';
 
 interface RunEntry {
@@ -133,21 +134,14 @@ export function FeatureBento() {
   const [selectedRunId, setSelectedRunId] = useState(RUNS[0].id);
   const [noSqlLog, setNoSqlLog] = useState(false);
   const [selectedSignalId, setSelectedSignalId] = useState(SIGNALS[0].id);
-  const [copiedAttest, setCopiedAttest] = useState(false);
+  const { state: attestState, shortcut, status, copy } = useCopy();
+  const attestRef = useRef<HTMLElement>(null);
+  const copiedAttest = attestState === 'copied';
 
   const activeRun = RUNS.find((r) => r.id === selectedRunId) ?? RUNS[0];
   const activeSignal = SIGNALS.find((s) => s.id === selectedSignalId) ?? SIGNALS[0];
 
-  const copyAttest = async () => {
-    if (!navigator.clipboard?.writeText) return;
-    try {
-      await navigator.clipboard.writeText(ATTEST_CMD);
-      setCopiedAttest(true);
-      window.setTimeout(() => setCopiedAttest(false), 1600);
-    } catch {
-      // Ignore clipboard errors.
-    }
-  };
+  const copyAttest = () => copy(ATTEST_CMD, attestRef.current);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -251,7 +245,7 @@ export function FeatureBento() {
 
                 {/* Statement log pane */}
                 <div className="mt-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-terminal)] p-4 font-mono-code text-[11.5px] leading-relaxed text-zinc-300">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/8 pb-2.5 text-[10.5px] text-zinc-500">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/8 pb-2.5 text-[10.5px] text-zinc-400">
                     <span>run_id: {activeRun.id}</span>
                     <span>
                       db: {activeRun.db} · {activeRun.ttl} · sql_log:{' '}
@@ -274,7 +268,7 @@ export function FeatureBento() {
                         <span className="rounded-md border border-amber-400/25 bg-amber-500/10 px-2.5 py-1 text-amber-300">
                           --no-sql-log active
                         </span>
-                        <p className="mt-2.5 text-[11px] text-zinc-500">
+                        <p className="mt-2.5 text-[11px] text-zinc-400">
                           Statement text and command arguments are kept off disk. Only run metadata is stored.
                         </p>
                       </motion.div>
@@ -289,7 +283,7 @@ export function FeatureBento() {
                       >
                         {activeRun.queries.map((q, idx) => (
                           <div key={idx} className="flex items-start gap-2 break-all sm:break-normal">
-                            <span className="shrink-0 text-zinc-500">{q.ts}</span>
+                            <span className="shrink-0 text-zinc-400">{q.ts}</span>
                             <span className="shrink-0 text-emerald-400">[Q]</span>
                             <span className={q.redacted ? 'text-amber-200' : 'text-zinc-200'}>
                               {q.sql}
@@ -437,7 +431,7 @@ export function FeatureBento() {
               </div>
 
               <div className="mt-4 flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-[var(--bg-terminal)] px-3.5 py-2.5">
-                <code className="overflow-x-auto font-mono-code text-[11.5px] text-zinc-200">
+                <code ref={attestRef} className="overflow-x-auto font-mono-code text-[11.5px] text-zinc-200">
                   <span className="mr-2 select-none text-emerald-400">$</span>
                   {ATTEST_CMD}
                 </code>
@@ -452,6 +446,8 @@ export function FeatureBento() {
                       <Check className="h-3 w-3 text-emerald-400" aria-hidden="true" />
                       <span className="text-emerald-400">Copied</span>
                     </>
+                  ) : attestState === 'manual' ? (
+                    <span>Press {shortcut}</span>
                   ) : (
                     <>
                       <Copy className="h-3 w-3" aria-hidden="true" />
@@ -459,6 +455,7 @@ export function FeatureBento() {
                     </>
                   )}
                 </button>
+                <span role="status" className="sr-only">{status}</span>
               </div>
             </SpotlightCard>
           </div>

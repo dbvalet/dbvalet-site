@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { Check, Copy } from 'lucide-react';
+import { useCopy } from '../lib/useCopy';
 import {
   AwsIcon,
   ClaudeIcon,
@@ -187,20 +188,13 @@ function ProviderIcon({ id }: { id: (typeof PROVIDERS)[number]['id'] }) {
 
 export function AgentTabs() {
   const [activeId, setActiveId] = useState(TABS[0].id);
-  const [copied, setCopied] = useState(false);
+  const { state: copyState, shortcut, status, copy, reset: resetCopy } = useCopy();
+  const commandRef = useRef<HTMLElement>(null);
+  const copied = copyState === 'copied';
 
   const active = TABS.find((t) => t.id === activeId) ?? TABS[0];
 
-  const copyCommand = async () => {
-    if (!navigator.clipboard?.writeText) return;
-    try {
-      await navigator.clipboard.writeText(active.command);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
-    } catch {
-      // Ignore clipboard permission errors.
-    }
-  };
+  const copyCommand = () => copy(active.command, commandRef.current);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -232,7 +226,7 @@ export function AgentTabs() {
                   aria-selected={isSelected}
                   onClick={() => {
                     setActiveId(tab.id);
-                    setCopied(false);
+                    resetCopy();
                   }}
                   className={`press-tactile relative inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-[13px] font-medium transition-colors cursor-pointer ${
                     isSelected
@@ -272,7 +266,7 @@ export function AgentTabs() {
                   <p className="text-sm leading-relaxed text-zinc-300">{active.summary}</p>
 
                   <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/45 px-4 py-3">
-                    <code className="overflow-x-auto font-mono-code text-[13px] text-white">
+                    <code ref={commandRef} className="overflow-x-auto font-mono-code text-[13px] text-white">
                       <span className="mr-2 select-none text-emerald-400">$</span>
                       {active.command}
                     </code>
@@ -287,6 +281,8 @@ export function AgentTabs() {
                           <Check className="h-3 w-3 text-emerald-400" aria-hidden="true" />
                           <span className="text-emerald-400">Copied</span>
                         </>
+                      ) : copyState === 'manual' ? (
+                        <span>Press {shortcut}</span>
                       ) : (
                         <>
                           <Copy className="h-3 w-3" aria-hidden="true" />
@@ -294,6 +290,7 @@ export function AgentTabs() {
                         </>
                       )}
                     </button>
+                    <span role="status" className="sr-only">{status}</span>
                   </div>
                 </div>
 

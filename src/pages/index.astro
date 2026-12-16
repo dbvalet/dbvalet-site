@@ -27,7 +27,7 @@ const pgVersions = ['15', '16', '17', '18', '19'];
 <Layout>
   <Header />
 
-  <main>
+  <main id="main" tabindex="-1" class="outline-none">
     {/* Hero with subtle Linear/Raycast radial stage light + masked grid + surface grain */}
     <section class="hero-atmosphere relative overflow-x-clip pt-14 pb-16 sm:pt-22 sm:pb-20">
       <div aria-hidden="true" class="hero-grid-mask pointer-events-none absolute inset-0" />
@@ -70,6 +70,16 @@ const pgVersions = ['15', '16', '17', '18', '19'];
               Read the docs on GitHub
             </a>
           </div>
+
+          <p class="mx-auto mt-4 max-w-full text-xs leading-relaxed text-[var(--text-muted)]">
+            or <code class="font-mono-code break-words text-[var(--text-secondary)]">cargo install --locked --git https://github.com/dbvalet/dbvalet</code> ·
+            <a
+              href="https://github.com/dbvalet/dbvalet/releases"
+              target="_blank"
+              rel="noreferrer"
+              class="underline underline-offset-2 hover:text-[var(--text-primary)]"
+            >prebuilt binaries</a>
+          </p>
         </div>
 
         {/* Living terminal + Valet Keycard product stage */}

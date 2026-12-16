@@ -66,7 +66,7 @@ export function LeakStory() {
 
               <div className="p-5 sm:p-6">
                 <div className="font-mono-code text-xs text-zinc-400">
-                  <div className="text-zinc-500"># Agent checks why migration failed:</div>
+                  <div className="text-zinc-400"># Agent checks why migration failed:</div>
                   <div className="mt-2 flex items-center gap-2 text-zinc-200">
                     <span className="text-red-400">$</span>
                     <span>env | grep DATABASE_URL</span>
@@ -138,7 +138,7 @@ export function LeakStory() {
 
               <div className="p-5 sm:p-6">
                 <div className="font-mono-code text-xs text-zinc-400">
-                  <div className="text-zinc-500"># Same command inside `dbvalet run -- claude`:</div>
+                  <div className="text-zinc-400"># Same command inside `dbvalet run -- claude`:</div>
                   <div className="mt-2 flex items-center gap-2 text-zinc-200">
                     <span className="text-emerald-400">$</span>
                     <span>env | grep DATABASE_URL</span>
