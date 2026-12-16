@@ -1,519 +1,301 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  AnimatePresence,
-  MotionConfig,
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from 'motion/react';
-import {
-  Check,
-  Clock,
-  KeyRound,
-  Lock,
-  Pause,
-  Play,
-  Radio,
-  ShieldCheck,
-  Trash2,
-} from 'lucide-react';
 
-interface TerminalLine {
-  kind: 'cmd' | 'ok' | 'info' | 'dim' | 'sql' | 'result' | 'drop';
+type Step = 1 | 2 | 3 | 4;
+
+interface Line {
+  step: Step;
+  cls?: string;
   text: string;
-  badge?: string;
 }
 
-interface Beat {
-  id: string;
-  step: string;
-  label: string;
-  durationMs: number;
-  caption: string;
-  proxyStatus: 'booting' | 'live' | 'closed';
-  proxyLabel: string;
-  proxyDetail: string;
-  roleAlive: boolean;
-  roleDropped: boolean;
-  roleMeta: string;
-  queryCount: number;
-  logDetail: string;
-  lines: TerminalLine[];
-}
-
-const BEATS: Beat[] = [
-  {
-    id: 'launch',
-    step: '01',
-    label: 'Mint role',
-    durationMs: 4600,
-    caption:
-      'dbvalet reads your admin login from the OS keychain and mints a fresh read-only Postgres role for this single run.',
-    proxyStatus: 'booting',
-    proxyLabel: 'Binding 127.0.0.1:54321',
-    proxyDetail: 'Loopback socket initializing',
-    roleAlive: true,
-    roleDropped: false,
-    roleMeta: 'IN ROLE dbvalet_reader · read_only = on',
-    queryCount: 0,
-    logDetail: 'runs/7k2m9x4p1q8n5r3v opened',
-    lines: [
-      { kind: 'cmd', text: 'dbvalet run --role reader -- claude' },
-      { kind: 'dim', text: '# dbvalet.toml -> database `app`, role `reader` (dbvalet_reader)' },
-      { kind: 'ok', badge: 'ok', text: 'loaded admin credential for `app` from OS keychain' },
-      { kind: 'ok', badge: 'ok', text: 'connected over TLS verify-full (PostgreSQL 17.12)' },
-      {
-        kind: 'ok',
-        badge: 'ok',
-        text: 'created login `dbvalet_7k2m9x4p1q8n5r3v` (VALID UNTIL +15m, max_ttl 480m)',
-      },
-      { kind: 'info', text: 'defaults: IN ROLE dbvalet_reader, default_transaction_read_only = on' },
-    ],
-  },
-  {
-    id: 'proxy',
-    step: '02',
-    label: 'Isolate env',
-    durationMs: 4600,
-    caption:
-      'Inherited PG* variables are stripped before launch. The agent receives only a per-run loopback token.',
-    proxyStatus: 'live',
-    proxyLabel: 'Listening on 127.0.0.1:54321',
-    proxyDetail: 'Forwarding -> db.example.test:5432',
-    roleAlive: true,
-    roleDropped: false,
-    roleMeta: 'Active · rolling 15m password TTL',
-    queryCount: 0,
-    logDetail: 'Redaction armed -> [REDACTED]',
-    lines: [
-      { kind: 'cmd', text: 'dbvalet run --role reader -- claude' },
-      { kind: 'ok', badge: 'ok', text: 'local proxy listening on 127.0.0.1:54321 (loopback only)' },
-      { kind: 'ok', badge: 'ok', text: 'stripped inherited PG* variables and DATABASE_URL' },
-      { kind: 'dim', text: '# environment handed to Claude Code:' },
-      { kind: 'info', text: 'PGHOST=127.0.0.1   PGPORT=54321   PGDATABASE=app' },
-      { kind: 'info', text: 'PGUSER=dbvalet_7k2m9x4p1q8n5r3v   PGPASSWORD=<per-run-token>' },
-      {
-        kind: 'info',
-        text: 'DATABASE_URL=postgresql://dbvalet_7k2m9x4p1q8n5r3v:<token>@127.0.0.1:54321/app',
-      },
-    ],
-  },
-  {
-    id: 'query',
-    step: '03',
-    label: 'Query & log',
-    durationMs: 4800,
-    caption:
-      'Queries travel over verified TLS and record locally under ~/.local/state/dbvalet/runs with tokens redacted.',
-    proxyStatus: 'live',
-    proxyLabel: 'Forwarding TLS verify-full',
-    proxyDetail: '127.0.0.1:54321 <-> PostgreSQL 17.12',
-    roleAlive: true,
-    roleDropped: false,
-    roleMeta: 'SELECT granted via dbvalet_reader',
-    queryCount: 2,
-    logDetail: '2 statements saved · secrets redacted',
-    lines: [
-      { kind: 'dim', text: '# inside Claude Code session:' },
-      { kind: 'sql', text: '2026-12-02T14:08:19Z [Q] SELECT count(*) FROM orders;' },
-      { kind: 'result', text: ' -> 18,412 rows (read-only transaction)' },
-      {
-        kind: 'sql',
-        text: '2026-12-02T14:08:21Z [Q] SELECT status, count(*) FROM orders GROUP BY 1;',
-      },
-      { kind: 'result', text: ' -> paid: 17,904 | pending: 412 | refunded: 96' },
-      {
-        kind: 'dim',
-        text: '# real admin password never entered the child env or model context',
-      },
-    ],
-  },
-  {
-    id: 'teardown',
-    step: '04',
-    label: 'Exit & drop',
-    durationMs: 5200,
-    caption:
-      'The moment the command exits, dbvalet closes the proxy, terminates sessions, and drops the temporary login.',
-    proxyStatus: 'closed',
-    proxyLabel: 'Proxy closed',
-    proxyDetail: '127.0.0.1:54321 released',
-    roleAlive: false,
-    roleDropped: true,
-    roleMeta: '0 temporary logins remaining in Postgres',
-    queryCount: 2,
-    logDetail: 'Inspect anytime: dbvalet log 7k2m9x4p1q8n5r3v',
-    lines: [
-      { kind: 'dim', text: '# claude exited with status 0' },
-      { kind: 'ok', badge: 'ok', text: 'closed local proxy on 127.0.0.1:54321' },
-      { kind: 'ok', badge: 'ok', text: 'terminated active sessions for `dbvalet_7k2m9x4p1q8n5r3v`' },
-      { kind: 'drop', badge: 'drop', text: 'DROP ROLE dbvalet_7k2m9x4p1q8n5r3v' },
-      { kind: 'dim', text: '# per-run token is now useless; master key never left OS keychain' },
-      { kind: 'info', text: 'run complete · exit code 0 · 0 leftover logins' },
-    ],
-  },
+const STEPS: { n: Step; label: string; caption: string }[] = [
+  { n: 1, label: 'Cut', caption: 'dbvalet reads the admin login from your keychain and creates a temporary login for this run.' },
+  { n: 2, label: 'Hand over', caption: 'The agent gets variables that point at a local proxy, with a per-run token as the password.' },
+  { n: 3, label: 'Work', caption: 'The agent sends its SQL through the proxy, and the run log records it.' },
+  { n: 4, label: 'Exit', caption: 'The agent exits. dbvalet stops the proxy, ends the login’s sessions and drops it.' },
 ];
 
-const EASE_OUT = [0.23, 1, 0.32, 1] as const;
-const SPRING_TAB = { type: 'spring' as const, stiffness: 680, damping: 44 };
+// Output lines follow the README's run example; the run itself is a simulation.
+const LINES: Line[] = [
+  { step: 1, cls: 't-cmd', text: '$ dbvalet run -- claude' },
+  { step: 1, cls: 't-brass', text: '╭ dbvalet  app · reader (read-only) · 127.0.0.1:35013 · ttl 15m (max 8h)' },
+  { step: 2, cls: 't-dim', text: '# claude’s environment points at the proxy:' },
+  { step: 2, text: 'PGHOST=127.0.0.1  PGPORT=35013  PGDATABASE=app' },
+  { step: 2, text: 'PGPASSWORD=<per-run token>' },
+  { step: 3, cls: 't-dim', text: '# what claude sends, as the run log records it:' },
+  { step: 3, text: '[Q] SELECT count(*) FROM orders' },
+  { step: 3, text: '[Q] SELECT status, count(*) FROM orders GROUP BY 1' },
+  { step: 4, cls: 't-dim', text: '# claude exits' },
+  { step: 4, cls: 't-ok', text: '╰ dbvalet  dropped dbvalet_mbaujwlfy3pvali4 · 2 queries · 9m 41s  (dbvalet log --last)' },
+];
 
-function formatCountdown(seconds: number): string {
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+const MAX_TTL = 8 * 3600;
+const DWELL_MS = 3200;
+// The stamp lands (420ms) before the run counts as finished, so Pause can still catch it.
+const STAMP_MS = 460;
+
+function clock(s: number) {
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  return `${h}:${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}
+
+function Check() {
+  return (
+    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+      <path d="M2.5 8.5l3.5 3.5 7.5-8" />
+    </svg>
+  );
+}
+
+function Cross() {
+  return (
+    <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+      <path d="M3 3l10 10M13 3L3 13" />
+    </svg>
+  );
+}
+
+// Notches cut into the blank: [x, depth]. Same bitting as the master.
+const BITTING: [number, number][] = [
+  [122, 9], [146, 13], [170, 6], [194, 14], [218, 8], [242, 11],
+];
+
+function CutCopy({ runId }: { runId: number }) {
+  return (
+    <svg className="block h-auto w-full" viewBox="0 8 360 104" aria-hidden="true">
+      {/* string from the bow to the tag's eyelet rim */}
+      <path d="M51 66 C 58 98, 150 84, 180 101" fill="none" stroke="var(--ink)" strokeWidth="1.4" />
+      <g transform="rotate(-9 150 50)">
+        <g stroke="var(--ink)" strokeWidth="2" strokeLinejoin="round">
+          <path
+            d="M60 22 a28 28 0 1 0 0.01 0 Z M86 42 H98 V36 H104 V38 H262 L276 50 L262 62 H104 V64 H98 V58 H86 Z"
+            fill="var(--brass-wash)"
+            fillOpacity="0.55"
+          />
+          <path
+            d="M60 22 a28 28 0 1 0 0.01 0 Z M86 42 H98 V36 H104 V38 H262 L276 50 L262 62 H104 V64 H98 V58 H86 Z"
+            fill="url(#hatch)"
+            stroke="none"
+          />
+          <circle cx="50" cy="50" r="9" fill="var(--paper)" />
+          <path d="M110 55 H252 M110 58.5 H246" fill="none" strokeWidth="1" />
+        </g>
+        <g key={runId}>
+          {BITTING.map(([x, d], i) => (
+            <g key={x} className="notch" style={{ animationDelay: `${i * 110}ms` }}>
+              <path d={`M${x - 9} 36.6 L${x} ${38 + d} L${x + 9} 36.6 Z`} fill="var(--paper)" />
+              <path d={`M${x - 9} 38 L${x} ${38 + d} L${x + 9} 38`} fill="none" stroke="var(--ink)" strokeWidth="2" strokeLinejoin="round" />
+            </g>
+          ))}
+        </g>
+      </g>
+    </svg>
+  );
 }
 
 export function HeroTerminalDemo() {
-  const stageRef = useRef<HTMLDivElement>(null);
-  const reducedMotion = useReducedMotion();
-  const { scrollYProgress } = useScroll({
-    target: stageRef,
-    offset: ['start end', 'center center'],
-  });
-  const stageY = useTransform(scrollYProgress, [0, 1], [14, 0]);
-  const stageScale = useTransform(scrollYProgress, [0, 1], [0.985, 1]);
+  // Server render and reduced motion: the settled state, a finished run.
+  const [step, setStep] = useState<Step>(4);
+  const [live, setLive] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [left, setLeft] = useState(MAX_TTL);
+  const [runId, setRunId] = useState(0);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const reduced = useRef(true);
 
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [playing, setPlaying] = useState(true);
-  const [hasInteracted, setHasInteracted] = useState(false);
-  const [ttlSeconds, setTtlSeconds] = useState(899);
-
-  const handleTabKeyDown = (event: React.KeyboardEvent, idx: number) => {
-    if (event.key === 'ArrowRight') {
-      event.preventDefault();
-      selectBeat((idx + 1) % BEATS.length);
-    } else if (event.key === 'ArrowLeft') {
-      event.preventDefault();
-      selectBeat((idx - 1 + BEATS.length) % BEATS.length);
-    }
+  const start = () => {
+    setRunId((r) => r + 1);
+    setLeft(MAX_TTL);
+    setStep(1);
+    setLive(true);
+    setPaused(false);
+    // Under reduced motion steps change only when the visitor asks.
+    setPlaying(!reduced.current);
   };
 
   useEffect(() => {
-    if (
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      setActiveIndex(BEATS.length - 1);
-      setPlaying(false);
-    }
+    reduced.current = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduced.current) start();
   }, []);
 
   useEffect(() => {
     if (!playing) return;
-    const timer = window.setTimeout(() => {
-      setHasInteracted(true);
-      setActiveIndex((prev) => {
-        const next = (prev + 1) % BEATS.length;
-        if (next === 0) setTtlSeconds(899);
-        return next;
-      });
-    }, BEATS[activeIndex].durationMs);
-    return () => window.clearTimeout(timer);
-  }, [activeIndex, playing]);
+    const t =
+      step === 4
+        ? window.setTimeout(() => setPlaying(false), STAMP_MS)
+        : window.setTimeout(() => setStep((s) => (s + 1) as Step), DWELL_MS);
+    return () => window.clearTimeout(t);
+  }, [playing, step]);
 
+  // The clock runs from hand-over (when the token exists) until exit; static under reduced motion.
   useEffect(() => {
-    if (!BEATS[activeIndex].roleAlive) return;
-    const tick = window.setInterval(() => {
-      setTtlSeconds((s) => (s > 1 ? s - 1 : 899));
-    }, 1000);
-    return () => window.clearInterval(tick);
-  }, [activeIndex]);
+    if (reduced.current || !live || paused || step === 1 || step === 4) return;
+    const t = window.setInterval(() => setLeft((s) => Math.max(0, s - 1)), 1000);
+    return () => window.clearInterval(t);
+  }, [live, paused, step]);
 
-  const beat = BEATS[activeIndex];
-
-  const selectBeat = (index: number) => {
-    setHasInteracted(true);
-    setActiveIndex(index);
+  const select = (n: Step, focus = false) => {
     setPlaying(false);
-    if (index === 0) setTtlSeconds(899);
+    setPaused(false);
+    setLive(true);
+    setStep(n);
+    if (focus) tabRefs.current[n - 1]?.focus();
   };
 
+  const onKeyDown = (e: React.KeyboardEvent, n: Step) => {
+    const last = STEPS.length as Step;
+    const next: Record<string, Step> = {
+      ArrowRight: n === last ? 1 : ((n + 1) as Step),
+      ArrowLeft: n === 1 ? last : ((n - 1) as Step),
+      Home: 1,
+      End: last,
+    };
+    if (!(e.key in next)) return;
+    e.preventDefault();
+    select(next[e.key], true);
+  };
+
+  const done = !playing && !paused && step === 4;
+  const toggle = () => {
+    if (done) return start();
+    setPaused(playing);
+    setPlaying(!playing);
+  };
+  const shown = LINES.filter((l) => l.step <= step);
+  const caption = STEPS[step - 1].caption;
+  const attrs = { 'data-step': step, 'data-live': live ? '' : undefined, 'data-paused': paused ? '' : undefined };
+  // Ink-in order within a step: 50ms apart.
+  const at = (i: number) => ({ '--i': i }) as React.CSSProperties;
+
   return (
-    <MotionConfig reducedMotion="user">
-      <motion.div
-        ref={stageRef}
-        style={reducedMotion ? undefined : { y: stageY, scale: stageScale }}
-        className="terminal-frame overflow-hidden rounded-2xl"
-      >
-        {/* Top bar */}
-        <div
-          className="relative flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-3"
-          style={{ backgroundColor: 'var(--bg-terminal-bar)' }}
-        >
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-1.5" aria-hidden="true">
-              <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-              <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-              <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-            </div>
-            <span className="font-mono-code text-xs text-zinc-400">~/shop : dbvalet run</span>
+    <>
+      <figure className="bench hero-tag" {...attrs}>
+        <CutCopy runId={runId} />
+        <div className="tag -mt-3 rotate-[2.5deg]">
+          <span
+            className="absolute -top-[11px] left-1/2 h-5 w-5 -translate-x-1/2 rounded-full border-[2.5px] border-[var(--tag-ink)] bg-[var(--paper)]"
+            aria-hidden="true"
+          />
+          <div className="flex items-end justify-between gap-3 border-b-[2.5px] border-[var(--tag-ink)] px-5 pt-5 pb-2">
+            <span className="display text-[2.75rem] leading-none">Reader</span>
+            <span className="tag-key pb-1.5 text-right">Valet key · app</span>
           </div>
-
-          <div className="flex flex-wrap items-center gap-1.5">
-            <div
-              role="tablist"
-              aria-label="Run lifecycle stages"
-              className="flex flex-wrap items-center gap-1 rounded-lg bg-black/45 p-1 ring-1 ring-white/8"
-            >
-              {BEATS.map((item, idx) => {
-                const isActive = idx === activeIndex;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => selectBeat(idx)}
-                    onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                    className={`press-tactile relative rounded-md px-2.5 py-1 font-mono-code text-[11px] transition-colors cursor-pointer ${
-                      isActive ? 'text-white' : 'text-zinc-400 hover:text-zinc-200'
-                    }`}
-                  >
-                    {isActive && (
-                      <motion.span
-                        layoutId="hero-beat-pill"
-                        transition={SPRING_TAB}
-                        className="absolute inset-0 rounded-md bg-white/12 ring-1 ring-white/18"
-                      />
-                    )}
-                    <span className="relative z-10 inline-flex items-center gap-1.5">
-                      <span className={isActive ? 'text-emerald-400' : 'text-zinc-400'}>
-                        {item.step}
-                      </span>
-                      <span>{item.label}</span>
-                    </span>
-                  </button>
-                );
-              })}
+          <dl key={runId}>
+            <div className="tag-row grid grid-cols-2 gap-3">
+              <div>
+                <dt className="tag-key">Holder</dt>
+                <dd className="mono fill-in text-xl font-semibold" style={at(0)}>
+                  claude
+                </dd>
+              </div>
+              <div>
+                <dt className="tag-key">{step === 4 ? 'Stopped at exit' : 'Stops working in'}</dt>
+                <dd className="mono tabular fill-in text-xl font-semibold" style={at(1)}>
+                  {step === 1 ? (
+                    <span className="text-[var(--tag-muted)]">not yet</span>
+                  ) : step === 4 ? (
+                    <span className="text-[var(--tag-red)]">0:00:00</span>
+                  ) : (
+                    clock(left)
+                  )}
+                </dd>
+              </div>
             </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                setHasInteracted(true);
-                setPlaying((p) => !p);
-              }}
-              aria-label={playing ? 'Pause walkthrough' : 'Play walkthrough'}
-              title={playing ? 'Pause walkthrough' : 'Play walkthrough'}
-              className="press-tactile inline-flex h-7 w-7 items-center justify-center rounded-md border border-white/10 bg-black/35 text-zinc-400 hover:border-white/20 hover:text-white cursor-pointer"
-            >
-              {playing ? (
-                <Pause className="h-3 w-3" aria-hidden="true" />
-              ) : (
-                <Play className="h-3 w-3" aria-hidden="true" />
-              )}
-            </button>
-          </div>
-
-          {/* Smooth stage progress beam along the titlebar bottom */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] bg-white/5">
-            {playing ? (
-              <motion.div
-                key={`progress-${beat.id}-${playing}`}
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ duration: beat.durationMs / 1000, ease: 'linear' }}
-                style={{ transformOrigin: '0% 50%' }}
-                className="h-full w-full bg-gradient-to-r from-emerald-500/40 via-emerald-400 to-emerald-300"
-              />
-            ) : (
-              <div
-                className="h-full bg-emerald-400/70 transition-all duration-300"
-                style={{ width: `${((activeIndex + 1) / BEATS.length) * 100}%` }}
-              />
+            <div className="tag-row">
+              <dt className="tag-key">Opens</dt>
+              <dd className="mt-1.5 flex gap-2">
+                <span className="door door-yes fill-in" style={at(2)}>
+                  SELECT <Check />
+                </span>
+                <span className="door door-no fill-in" style={at(3)}>
+                  <span className="sr-only">no </span>WRITE <Cross />
+                </span>
+                <span className="door door-no fill-in" style={at(4)}>
+                  <span className="sr-only">no </span>ADMIN <Cross />
+                </span>
+              </dd>
+            </div>
+            <div className="tag-row">
+              <dt className="tag-key">Token</dt>
+              <dd className="mono text-[0.8125rem] tracking-[0.06em]">
+                {step >= 2 ? (
+                  <span className="fill-in" data-from="2">
+                    per-run · 127.0.0.1:35013
+                  </span>
+                ) : (
+                  <span className="text-[var(--tag-muted)]">not issued yet</span>
+                )}
+              </dd>
+            </div>
+          </dl>
+          <div className="flex min-h-[5.5rem] items-center justify-end px-4 pt-3.5 pb-3">
+            {step === 4 && (
+              <p className="stamp stamp-void" data-from="4">
+                Void on exit
+              </p>
             )}
           </div>
         </div>
+        <figcaption className="code-caps mt-6 text-[var(--muted)]">
+          Fig. 1b · The cut copy: a temporary login that stops working at exit, or at max_ttl (8 hours by default)
+        </figcaption>
+      </figure>
 
-        {/* Main stage */}
-        <div className="grid grid-cols-1 lg:grid-cols-12">
-          {/* Left: Streaming Terminal */}
-          <div className="flex flex-col justify-between border-b border-white/10 p-5 sm:p-6 lg:col-span-7 lg:border-r lg:border-b-0">
-            <div className="min-h-[246px] font-mono-code text-[12.5px] leading-relaxed sm:text-[13px]">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={beat.id}
-                  initial={hasInteracted ? { opacity: 0, filter: 'blur(2px)' } : false}
-                  animate={{ opacity: 1, filter: 'blur(0px)' }}
-                  exit={{ opacity: 0, filter: 'blur(2px)' }}
-                  transition={{ duration: 0.2, ease: EASE_OUT }}
-                  className="space-y-2.5"
-                >
-                  {beat.lines.map((line, i) => (
-                    <motion.div
-                      key={`${beat.id}-${i}`}
-                      initial={hasInteracted ? { opacity: 0, y: 5 } : false}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{
-                        duration: 0.22,
-                        delay: hasInteracted ? Math.min(i * 0.055, 0.32) : 0,
-                        ease: EASE_OUT,
-                      }}
-                      className="flex items-start gap-2.5 break-all sm:break-normal"
-                    >
-                      {line.kind === 'cmd' && (
-                        <>
-                          <span className="select-none text-emerald-400">$</span>
-                          <span className="font-medium text-white">
-                            {line.text}
-                            {beat.id === 'launch' && (
-                              <span
-                                aria-hidden="true"
-                                className="animate-cursor ml-1 inline-block h-3.5 w-1.5 translate-y-[2px] bg-emerald-400"
-                              />
-                            )}
-                          </span>
-                        </>
-                      )}
-                      {line.kind === 'ok' && (
-                        <>
-                          <span className="inline-flex shrink-0 items-center rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-400">
-                            {line.badge ?? 'ok'}
-                          </span>
-                          <span className="text-zinc-200">{line.text}</span>
-                        </>
-                      )}
-                      {line.kind === 'drop' && (
-                        <>
-                          <span className="inline-flex shrink-0 items-center rounded bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-300 ring-1 ring-emerald-400/30">
-                            {line.badge ?? 'drop'}
-                          </span>
-                          <span className="font-medium text-emerald-300">{line.text}</span>
-                        </>
-                      )}
-                      {line.kind === 'sql' && <span className="text-sky-300">{line.text}</span>}
-                      {line.kind === 'result' && (
-                        <span className="pl-2 text-zinc-300">{line.text}</span>
-                      )}
-                      {line.kind === 'info' && <span className="text-zinc-300">{line.text}</span>}
-                      {line.kind === 'dim' && <span className="text-zinc-400">{line.text}</span>}
-                    </motion.div>
-                  ))}
-                </motion.div>
-              </AnimatePresence>
-            </div>
-
-            <div className="mt-5 flex items-center justify-between gap-4 border-t border-white/8 pt-4">
-              <p className="text-xs leading-relaxed text-zinc-400">{beat.caption}</p>
-              <span className="hidden shrink-0 font-mono-code text-[11px] text-zinc-400 sm:inline">
-                {beat.step} / 04
-              </span>
-            </div>
-          </div>
-
-          {/* Right: Living Valet Keycard & Boundary Monitor */}
-          <div className="flex flex-col justify-between gap-3 bg-white/[0.015] p-5 lg:col-span-5">
-            {/* Master key sealed in OS Keychain */}
-            <div className="rounded-xl border border-white/10 bg-black/40 p-3.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 font-mono-code text-[11px] uppercase tracking-wider text-zinc-400">
-                  <Lock className="h-3.5 w-3.5 text-zinc-400" aria-hidden="true" />
-                  Master key · OS Keychain
-                </span>
-                <span className="rounded-full bg-white/8 px-2 py-0.5 font-mono-code text-[10px] text-zinc-300">
-                  sealed
-                </span>
-              </div>
-              <div className="mt-2 flex items-center justify-between gap-2 font-mono-code text-xs">
-                <span className="text-zinc-400">app_admin</span>
-                <span className="tracking-widest text-zinc-400">••••••••••••••••</span>
-              </div>
-              <p className="mt-1.5 text-[11px] text-zinc-400">
-                Used only by dbvalet for CREATE / DROP ROLE. Never passed to child processes.
-              </p>
-            </div>
-
-            {/* Active Valet Keycard */}
-            <motion.div
-              animate={{
-                borderColor: beat.roleAlive
-                  ? 'rgba(16, 185, 129, 0.38)'
-                  : 'rgba(255, 255, 255, 0.1)',
-                backgroundColor: beat.roleAlive
-                  ? 'rgba(16, 185, 129, 0.055)'
-                  : 'rgba(255, 255, 255, 0.02)',
-              }}
-              transition={{ duration: 0.25, ease: EASE_OUT }}
-              className="relative overflow-hidden rounded-xl border p-4"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 font-mono-code text-[11px] uppercase tracking-wider text-zinc-300">
-                  {beat.roleDropped ? (
-                    <Trash2 className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
-                  ) : (
-                    <KeyRound className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
-                  )}
-                  Valet login
-                </span>
-
-                {beat.roleAlive ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono-code text-[11px] font-medium tabular-nums text-emerald-300">
-                    <Clock className="h-3 w-3" aria-hidden="true" />
-                    TTL {formatCountdown(ttlSeconds)}
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono-code text-[11px] font-medium text-emerald-300">
-                    <Check className="h-3 w-3" aria-hidden="true" />
-                    DROPPED
-                  </span>
-                )}
-              </div>
-
-              <div
-                className={`mt-2.5 font-mono-code text-sm font-medium transition-colors ${
-                  beat.roleDropped ? 'text-zinc-400 line-through' : 'text-white'
-                }`}
+      <div className="bench hero-term term" {...attrs}>
+        <div className="term-bar">
+          <div role="tablist" aria-label="Run steps" className="flex flex-wrap gap-1">
+            {STEPS.map((s, i) => (
+              <button
+                key={s.n}
+                ref={(el) => {
+                  tabRefs.current[i] = el;
+                }}
+                type="button"
+                role="tab"
+                id={`run-tab-${s.n}`}
+                aria-selected={step === s.n}
+                aria-controls="run-panel"
+                tabIndex={step === s.n ? 0 : -1}
+                onClick={() => select(s.n)}
+                onKeyDown={(e) => onKeyDown(e, s.n)}
+                className="term-tab"
               >
-                dbvalet_7k2m9x4p1q8n5r3v
-              </div>
-              <p className="mt-1 font-mono-code text-[11px] text-zinc-400">{beat.roleMeta}</p>
-
-              {/* Proxy + Log micro-telemetry row */}
-              <div className="mt-3.5 grid grid-cols-2 gap-2 border-t border-white/8 pt-3">
-                <div className="rounded-lg bg-black/35 px-2.5 py-2">
-                  <div className="flex items-center gap-1.5 font-mono-code text-[10px] uppercase tracking-wider text-zinc-400">
-                    <span className="relative flex h-2 w-2">
-                      {beat.proxyStatus === 'live' && (
-                        <span className="animate-beacon absolute inline-flex h-full w-full rounded-full bg-emerald-400" />
-                      )}
-                      <span
-                        className={`relative inline-flex h-2 w-2 rounded-full ${
-                          beat.proxyStatus === 'live'
-                            ? 'bg-emerald-400'
-                            : beat.proxyStatus === 'booting'
-                              ? 'bg-amber-400'
-                              : 'bg-zinc-600'
-                        }`}
-                      />
-                    </span>
-                    <Radio className="h-3 w-3 text-zinc-400" aria-hidden="true" />
-                    Proxy
-                  </div>
-                  <div className="mt-1 truncate font-mono-code text-[11px] text-zinc-200">
-                    {beat.proxyLabel}
-                  </div>
-                </div>
-
-                <div className="rounded-lg bg-black/35 px-2.5 py-2">
-                  <div className="flex items-center gap-1.5 font-mono-code text-[10px] uppercase tracking-wider text-zinc-400">
-                    <ShieldCheck className="h-3 w-3 text-emerald-400" aria-hidden="true" />
-                    SQL Log
-                  </div>
-                  <div className="mt-1 truncate font-mono-code text-[11px] text-zinc-200">
-                    {beat.queryCount} {beat.queryCount === 1 ? 'query' : 'queries'} logged
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-
-            <div className="flex items-center justify-between px-1 font-mono-code text-[11px] text-zinc-400">
-              <span className="truncate">{beat.logDetail}</span>
-              <span className="shrink-0 text-zinc-400">{beat.proxyDetail.split(' ')[0]}</span>
-            </div>
+                {s.n} {s.label}
+              </button>
+            ))}
           </div>
+          <button
+            type="button"
+            className="btn btn-term"
+            onClick={toggle}
+          >
+            {done ? 'Run again' : playing ? 'Pause' : 'Play'}
+          </button>
         </div>
-      </motion.div>
-    </MotionConfig>
+        <div
+          id="run-panel"
+          role="tabpanel"
+          aria-labelledby={`run-tab-${step}`}
+          tabIndex={0}
+          className="term-body min-h-[17.5rem]"
+        >
+          {shown.map((l, i) => (
+            <div
+              key={`${runId}-${i}`}
+              className={`${l.cls ?? ''} ${l.step === step ? 'fill-in' : ''}`}
+              style={at(i - shown.findIndex((x) => x.step === step))}
+              data-from={l.step > 1 ? l.step : undefined}
+            >
+              {l.text}
+            </div>
+          ))}
+        </div>
+        <p className="border-t border-[var(--term-rule)] px-4 py-2.5 text-[0.8125rem] leading-snug text-[var(--term-dim)]">
+          {caption} <span className="whitespace-nowrap">Simulated run.</span>
+        </p>
+      </div>
+    </>
   );
 }

@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Solo and indie developers who run AI coding agents (Claude Code, Codex, Cursor) against their own PostgreSQL database: local, Neon or Supabase. They want the agent to read real data without being handed the admin password. They judge a tool from its install command and its threat model, and they decide within a minute.
+Solo and indie developers who run AI coding agents (Claude Code, Codex, Grok Build — formerly Cursor) against their own PostgreSQL database: local, Neon or Supabase. They want the agent to read real data without being handed the admin password. They judge a tool from its install command and its threat model, and they decide within a minute.
 
 ## Product Purpose
 

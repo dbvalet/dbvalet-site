@@ -1,6 +1,6 @@
 # dbvalet-site
 
-Landing page for [dbvalet](https://github.com/dbvalet/dbvalet), built with Astro, React islands, Tailwind CSS v4, and `motion`.
+Landing page for [dbvalet](https://github.com/dbvalet/dbvalet), built with Astro, React islands and Tailwind CSS v4.
 
 ## Development
 

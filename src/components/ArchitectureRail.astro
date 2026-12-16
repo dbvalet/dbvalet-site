@@ -1,0 +1,121 @@
+---
+import PlateHead from './PlateHead.astro';
+
+const stations = [
+  {
+    fig: '4a · OS keychain',
+    name: 'Keychain',
+    text: 'The admin login stays in macOS Keychain or a Secret Service on Linux. dbvalet uses it only to create the temporary role and, at the end, drop it.',
+  },
+  {
+    fig: '4b · Per-run role',
+    name: 'Temporary role',
+    text: 'A new login for this run joins dbvalet_reader. Its password is kept valid 15 minutes ahead and moved forward every 5 minutes, up to max_ttl.',
+  },
+  {
+    fig: '4c · 127.0.0.1',
+    name: 'Local proxy',
+    text: 'The agent gets DATABASE_URL and the PG* variables for 127.0.0.1 with a per-run token. The proxy logs its SQL and forwards it over TLS, checked against the OS trust store.',
+  },
+];
+const links: { label: string; dir: 'forward' | 'back' }[] = [
+  { label: 'creates, later drops', dir: 'forward' },
+  { label: 'connects as it, over TLS', dir: 'back' },
+  { label: 'per-run token', dir: 'back' },
+];
+---
+
+<section id="how-it-works" aria-labelledby="how-title" class="plate">
+  <div class="mx-auto max-w-[90rem] px-4 sm:px-6 lg:px-12">
+    <PlateHead num="04" id="how-title" title="Keychain, temporary role, local proxy." />
+
+    <figure class="mt-12 border-[1.5px] border-[var(--rule)]">
+      <ol class="grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)_auto_10.5rem]">
+        {
+          stations.map((s, i) => (
+            <>
+              <li class="flex flex-col gap-3 p-5 sm:p-6">
+                <svg viewBox="0 0 160 110" class="h-28 w-auto self-start" aria-hidden="true">
+                  {i === 0 && (
+                    <g stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round">
+                      <path d="M30 30 L50 14 H130 L110 30 Z" fill="url(#hatch-fine)" />
+                      <path d="M110 30 L130 14 V79 L110 95 Z" fill="url(#hatch)" />
+                      <rect x="30" y="30" width="80" height="65" fill="var(--steel-wash)" fill-opacity="0.35" />
+                      <rect x="30" y="30" width="80" height="65" fill="none" />
+                      <rect x="38" y="38" width="64" height="49" fill="none" stroke-width="1" />
+                      <circle cx="70" cy="58" r="6" fill="var(--paper)" />
+                      <path d="M67 62 L65 74 H75 L73 62" fill="var(--paper)" />
+                      <path d="M30 44 H24 M30 80 H24" stroke-width="3" />
+                    </g>
+                  )}
+                  {i === 1 && (
+                    <g stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round">
+                      <path d="M32 26 a18 18 0 1 0 0.01 0 Z M48 38 H58 V34 H62 V36 H128 L138 44 L128 52 H62 V54 H58 V50 H48 Z" fill="var(--brass-wash)" fill-opacity="0.55" />
+                      <path d="M32 26 a18 18 0 1 0 0.01 0 Z M48 38 H58 V34 H62 V36 H128 L138 44 L128 52 H62 V54 H58 V50 H48 Z" fill="url(#hatch)" stroke="none" />
+                      <circle cx="26" cy="44" r="6" fill="var(--paper)" />
+                      <path d="M70 36 L76 43 L82 36 M90 36 L95 45 L100 36 M108 36 L113 41 L118 36" fill="var(--paper)" />
+                      <path d="M24 49 C 22 70, 40 78, 52 80" fill="none" stroke-width="1.2" />
+                      <path d="M52 70 H104 V100 H52 Z" fill="var(--tag-paper)" transform="rotate(4 78 85)" />
+                      <path d="M60 82 H96 M60 90 H86" stroke-width="1" transform="rotate(4 78 85)" />
+                    </g>
+                  )}
+                  {i === 2 && (
+                    <g stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round">
+                      <path d="M18 10 H142 V100 H18 Z M52 26 H108 V70 H52 Z" fill="url(#hatch)" fill-rule="evenodd" />
+                      <path d="M18 10 H142 V100 H18 Z" fill="none" />
+                      <rect x="52" y="26" width="56" height="44" fill="var(--paper)" />
+                      <text
+                        x="80"
+                        y="42"
+                        text-anchor="middle"
+                        fill="var(--ink)"
+                        stroke="none"
+                        font-family="var(--font-mono)"
+                        font-size="8.5"
+                        font-weight="600"
+                      >
+                        127.0.0.1
+                      </text>
+                      <rect x="40" y="70" width="80" height="9" fill="var(--steel-wash)" fill-opacity="0.45" />
+                      <g transform="rotate(-6 84 64)">
+                        <rect x="68" y="56" width="32" height="14" fill="var(--tag-paper)" />
+                        <path d="M73 61 H95 M73 65 H88" stroke-width="1" />
+                      </g>
+                    </g>
+                  )}
+                </svg>
+                <h3 class="display text-[1.75rem] leading-none">
+                  <span class="text-[var(--muted)]">{i + 1}</span> {s.name}
+                </h3>
+                <p class="text-[0.9375rem] leading-relaxed text-[var(--ink-2)]">{s.text}</p>
+                <p class="code-caps mt-auto text-[var(--muted)]">Fig. {s.fig}</p>
+              </li>
+              <li
+                aria-hidden="true"
+                class="flex items-center justify-center gap-3 border-y border-[var(--rule-soft)] px-5 py-2 xl:w-28 xl:flex-col xl:border-y-0 xl:border-x xl:px-2"
+              >
+                <svg
+                  viewBox="0 0 24 64"
+                  class={`h-14 w-6 shrink-0 ${links[i].dir === 'forward' ? 'xl:-rotate-90' : 'rotate-180 xl:rotate-90'}`}
+                  fill="none"
+                  stroke="var(--ink)"
+                  stroke-width="1.6"
+                >
+                  <path d="M12 2 V58 M5 50 L12 60 L19 50" />
+                </svg>
+                <span class="code-caps max-w-[9rem] text-[var(--muted)] xl:text-center">{links[i].label}</span>
+              </li>
+            </>
+          ))
+        }
+        <li class="flex flex-col justify-center gap-2 p-5 sm:p-6">
+          <p class="display text-[1.75rem] leading-none">The agent</p>
+          <p class="mono text-[0.8125rem] text-[var(--ink-2)]">claude, codex, psql or any command</p>
+        </li>
+      </ol>
+      <figcaption class="code-caps border-t-[1.5px] border-[var(--rule)] px-5 py-3 text-[var(--muted)] sm:px-6">
+        Fig. 4 · The admin login stays at station 1; the agent only ever holds the token
+      </figcaption>
+    </figure>
+  </div>
+</section>

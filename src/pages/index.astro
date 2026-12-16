@@ -1,179 +1,101 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
+import PlateHead from '../components/PlateHead.astro';
 import { InstallPill } from '../components/InstallPill';
 import { HeroTerminalDemo } from '../components/HeroTerminalDemo';
-import { LeakStory } from '../components/LeakStory';
 import { BoundaryPlayground } from '../components/BoundaryPlayground';
-import { ArchitectureRail } from '../components/ArchitectureRail';
-import { FeatureBento } from '../components/FeatureBento';
-import { AgentTabs } from '../components/AgentTabs';
-import { SecurityBento } from '../components/SecurityBento';
 import { QuickstartSection } from '../components/QuickstartSection';
-import { EngineeringFaq } from '../components/EngineeringFaq';
+import ArchitectureRail from '../components/ArchitectureRail.astro';
+import WorksWith from '../components/WorksWith.astro';
+import Limits from '../components/Limits.astro';
+import EngineeringFaq from '../components/EngineeringFaq.astro';
 import Footer from '../components/Footer.astro';
-import {
-  ClaudeIcon,
-  CodexIcon,
-  GrokBuildIcon,
-  NeonIcon,
-  PostgresIcon,
-  SupabaseIcon,
-} from '../components/EcosystemIcons';
 
-const pgVersions = ['15', '16', '17', '18', '19'];
+const masterKey =
+  'M64 64 a40 40 0 1 0 0.01 0 Z M102 92 H118 V84 H126 V88 L141 88 L156 103 L171 88 L182 88 L197 110 L212 88 L222 88 L237 98 L252 88 L262 88 L277 112 L292 88 L303 88 L318 101 L333 88 L343 88 L358 106 L373 88 L392 88 L408 104 L392 120 H126 V124 H118 V116 H102 Z';
 ---
 
 <Layout>
   <Header />
 
   <main id="main" tabindex="-1" class="outline-none">
-    {/* Hero with subtle Linear/Raycast radial stage light + masked grid + surface grain */}
-    <section class="hero-atmosphere relative overflow-x-clip pt-14 pb-16 sm:pt-22 sm:pb-20">
-      <div aria-hidden="true" class="hero-grid-mask pointer-events-none absolute inset-0" />
-      <div aria-hidden="true" class="surface-grain pointer-events-none absolute inset-0" />
-
-      <div class="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div class="mx-auto max-w-3xl text-center">
-          <a
-            href="https://github.com/dbvalet/dbvalet/releases/tag/v0.1.0"
-            target="_blank"
-            rel="noreferrer"
-            class="press-tactile inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)]/90 px-3.5 py-1 font-mono-code text-xs text-[var(--text-muted)] backdrop-blur-sm hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-          >
-            <span class="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-              <span class="animate-beacon absolute inline-flex h-full w-full rounded-full bg-[var(--accent)]" />
-              <span class="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent)]" />
-            </span>
-            <span>
-              v0.1.0 · PostgreSQL 15-19 · <span class="whitespace-nowrap">Apache-2.0</span>
-            </span>
-          </a>
-
-          <h1 class="display-hero hero-title-sheen mt-6 text-4xl font-medium tracking-tight text-[var(--text-primary)] sm:text-6xl lg:text-[64px]">
-            A valet key for your PostgreSQL database, for AI coding agents.
+    <section aria-labelledby="hero-title" class="mx-auto max-w-[90rem]">
+      <div class="hero-grid">
+        <div class="hero-plate">
+          <p class="hero-head plate-no code-caps" aria-hidden="true">Plate 01</p>
+          <h1 id="hero-title" class="hero-h1 display h-hero">
+            A valet key to your <span class="brass-text">PostgreSQL</span>, for AI coding agents.
           </h1>
-
-          <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[var(--text-muted)] sm:text-lg">
-            Hand Claude Code, Codex, Grok Build, or any CLI command a temporary Postgres login behind a local proxy. Your master password stays locked in your OS keychain, and the login disappears when the command exits.
+          <p class="hero-lede lede">
+            Hand Claude Code, Codex, Grok Build or any command a temporary PostgreSQL login behind a local proxy. The agent never gets a real password, and the login is dropped when the command exits.
           </p>
 
-          <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <InstallPill client:load primary />
-
-            <a
-              href="https://github.com/dbvalet/dbvalet"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Docs on GitHub"
-              class="press-tactile inline-flex h-11 items-center justify-center rounded-full px-4 text-sm font-medium text-[var(--text-secondary)] underline-offset-4 hover:text-[var(--text-primary)] hover:underline"
-            >
-              Docs
-            </a>
-          </div>
-
-          <p class="mx-auto mt-4 max-w-full text-xs leading-relaxed text-[var(--text-muted)]">
-            or <code class="font-mono-code break-words text-[var(--text-secondary)]">cargo install --locked --git https://github.com/dbvalet/dbvalet</code> ·
-            <a
-              href="https://github.com/dbvalet/dbvalet/releases"
-              target="_blank"
-              rel="noreferrer"
-              class="underline underline-offset-2 hover:text-[var(--text-primary)]"
-            >prebuilt binaries</a>
-          </p>
-
-          <p class="mx-auto mt-3 max-w-xl text-xs leading-relaxed text-balance text-[var(--text-muted)]">
-            <a href="#faq" class="underline underline-offset-2 hover:text-[var(--text-primary)]">Read-only by default through PostgreSQL grants. Needs an admin login that is a superuser or has CREATEROLE, kept in your OS keychain. Try it on staging first.</a>
-          </p>
-        </div>
-
-        {/* Living terminal + Valet Keycard product stage */}
-        <div class="mt-12 sm:mt-16">
-          <HeroTerminalDemo client:load />
-        </div>
-
-        {/* Quiet verified ecosystem & CI matrix bar with official SVG marks */}
-        <div class="surface-panel specular-top mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl px-5 py-3.5 font-mono-code text-xs text-[var(--text-muted)]">
-          <span class="w-full text-[11px] uppercase tracking-[0.08em]">Works with · not affiliated</span>
-          <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <span class="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
-              <ClaudeIcon className="h-3.5 w-3.5" />
-              Claude Code
-            </span>
-            <span class="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
-              <CodexIcon className="h-3.5 w-3.5" />
-              Codex
-            </span>
-            <span class="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
-              <GrokBuildIcon className="h-3.5 w-3.5" />
-              Grok Build
-            </span>
-            <span class="hidden sm:inline text-[var(--border-strong)]" aria-hidden="true">|</span>
-            <span class="inline-flex items-center gap-1.5 text-[var(--text-secondary)]">
-              <PostgresIcon className="h-4 w-4" />
-              PostgreSQL
-              <span class="ml-0.5 inline-flex items-center gap-1">
-                {pgVersions.map((ver) => (
-                  <span class="rounded border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-1.5 py-0.5 text-[10.5px] text-[var(--text-primary)]">
-                    {ver}
-                  </span>
-                ))}
-              </span>
-            </span>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px]">
-            <span class="inline-flex items-center gap-1.5">
-              <NeonIcon className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
-              Neon
-            </span>
-            <span class="inline-flex items-center gap-1.5">
-              <SupabaseIcon className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
-              Supabase
-            </span>
-            <span class="text-[var(--border-strong)]" aria-hidden="true">·</span>
-            <span>Attested release builds · <code class="font-mono-code">unsafe_code = "forbid"</code></span>
+          <div id="install" class="hero-install flex flex-col gap-3">
+            <InstallPill client:load />
+            <p class="text-[0.875rem] leading-relaxed text-[var(--muted)]">
+              Or download <a class="link text-[var(--ink-2)]" href="https://github.com/dbvalet/dbvalet/releases" target="_blank" rel="noreferrer">prebuilt archives from GitHub Releases</a>.
+            </p>
+            <p class="mt-1 max-w-[34rem] border-y-2 border-[var(--brass-wash)] py-2.5 text-[0.9375rem] leading-relaxed text-[var(--ink-2)]">
+              Needs an admin login that is a superuser or has CREATEROLE. It stays in your OS keychain, never in the agent’s environment. Read-only by default through PostgreSQL grants. Try it on staging first.{' '}
+              <a class="link whitespace-nowrap text-[var(--ink)]" href="#admin-login">What it does with that login</a>
+            </p>
           </div>
         </div>
+
+        <figure class="hero-master">
+          <svg viewBox="0 0 440 192" class="block h-auto w-full max-w-[27rem]" aria-hidden="true">
+            <g stroke="var(--ink)" stroke-width="2" stroke-linejoin="round">
+              <path d="M6 178 H116 V188 H6 Z" fill="url(#hatch-fine)" />
+              <path d="M14 30 H26 V178 H14 Z" fill="url(#cross)" />
+              <path d="M26 30 H98 V64 H26 Z" fill="url(#cross)" />
+              <path d="M26 144 H98 V178 H26 Z" fill="url(#cross)" />
+              <path d="M61 8 V30 M67 8 V30" fill="none" />
+              <path d="M40 2 H88 V8 H40 Z" fill="var(--steel-wash)" fill-opacity="0.5" />
+              <path d={masterKey} fill="var(--steel-wash)" fill-opacity="0.45" />
+              <path d={masterKey} fill="url(#hatch-fine)" stroke="none" />
+              <path d={masterKey} fill="none" />
+              <circle cx="52" cy="104" r="11" fill="var(--paper)" />
+              <path d="M132 112 H384 M132 116 H378" fill="none" stroke-width="1" />
+              <path d="M26 64 H98 M26 144 H98" fill="none" stroke-width="3" />
+            </g>
+          </svg>
+          <figcaption class="code-caps mt-3 text-[var(--muted)]">Fig. 1a · Master: your admin login, stays in the keychain</figcaption>
+        </figure>
+
+        <HeroTerminalDemo client:load />
       </div>
     </section>
 
-    {/* Act 1: Auto-playing Before vs. After transcript leak */}
-    <LeakStory client:visible />
-
-    {/* Act 2: Interactive 3-mishap playground */}
-    <BoundaryPlayground client:visible />
-
-    {/* Act 3: Compact sticky-console quickstart with auto-cascading doctor */}
-    <QuickstartSection client:visible />
-
-    {/* Act 4: Animated signal-flow architecture */}
-    <ArchitectureRail client:visible />
-
-    {/* Act 5: Works with your stack + real official brand marks */}
-    <AgentTabs client:visible />
-
-    {/* Act 6: Guarantees, honest limits, interactive labs, and operational features */}
-    <section id="security" class="border-t border-[var(--border-hairline)] py-20 sm:py-26">
-      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div class="max-w-2xl">
-          <p class="eyebrow">06 / Guarantees</p>
-          <h2 class="display-section mt-3 text-3xl font-medium tracking-tight text-[var(--text-primary)] sm:text-4xl">
-            Clear guarantees, honest boundaries.
-          </h2>
-          <p class="mt-4 text-base leading-relaxed text-pretty text-[var(--text-muted)]">
-            Toggle the fail-closed rules or trigger a crash sweep to see what dbvalet enforces. Every run leaves a redacted local trail.
+    <section id="playground" aria-labelledby="playground-title" class="plate">
+      <div class="mx-auto max-w-[90rem] px-4 sm:px-6 lg:px-12">
+        <PlateHead num="02" id="playground-title" title="Try to break it.">
+          <p class="lede mt-5">
+            Three things an agent might try with the reader key, and what answers each one: PostgreSQL’s grants, or dbvalet’s teardown. Simulated output.
           </p>
-        </div>
-        <div class="mt-10 grid gap-5">
-          <SecurityBento client:visible />
-          <FeatureBento client:visible />
-        </div>
+        </PlateHead>
+        <BoundaryPlayground client:visible />
       </div>
     </section>
 
-    {/* Act 7: Operational Engineering FAQ */}
-    <EngineeringFaq client:visible />
+    <section id="quickstart" aria-labelledby="quickstart-title" class="plate">
+      <div class="mx-auto max-w-[90rem] px-4 sm:px-6 lg:px-12">
+        <PlateHead num="03" id="quickstart-title" title="Three commands after install.">
+          <p class="lede mt-5">
+            You need PostgreSQL 15 or later, a login that is a superuser or has CREATEROLE, and your project’s Git repository as the current directory.
+          </p>
+        </PlateHead>
+        <QuickstartSection client:visible />
+        <p class="mt-6 max-w-[58ch] text-[0.9375rem] leading-relaxed text-[var(--ink-2)]">
+          For scripts: <code class="mono">dbvalet login</code>, <code class="mono">dbvalet init</code> and <code class="mono">dbvalet doctor</code> do what setup does, without interactive prompts.
+        </p>
+      </div>
+    </section>
+
+    <ArchitectureRail />
+    <WorksWith />
+    <Limits />
+    <EngineeringFaq />
   </main>
 
   <Footer />
