@@ -56,6 +56,46 @@ const ogImageAlt = 'A brass master key tied to a paper claim tag: Reader, holder
         const root = document.documentElement;
         root.classList.add('js');
         if (saved === 'light' || saved === 'dark') root.setAttribute('data-theme', saved);
+
+        /* Handle .ticket-copy before React hydrates on slow connections */
+        document.addEventListener('click', (e) => {
+          const btn = e.target instanceof Element ? e.target.closest('.ticket-copy') : null;
+          if (!btn) return;
+          const wrap = btn.closest('.ticket-wrap');
+          if (!wrap || wrap.hasAttribute('data-hydrated')) return;
+          const code = wrap.querySelector('.ticket-cmd code');
+          if (!code) return;
+          const text = (code.textContent || '').trim();
+          const status = wrap.querySelector('[role="status"]');
+          const done = (state, label, msg) => {
+            btn.setAttribute('data-state', state);
+            btn.textContent = label;
+            if (status) status.textContent = msg;
+            window.setTimeout(() => {
+              if (!wrap.hasAttribute('data-hydrated')) {
+                btn.setAttribute('data-state', 'idle');
+                btn.textContent = 'Copy';
+                if (status) status.textContent = '';
+              }
+            }, 1800);
+          };
+          const fallback = () => {
+            const r = document.createRange();
+            r.selectNodeContents(code);
+            const s = window.getSelection();
+            s?.removeAllRanges();
+            s?.addRange(r);
+            const touch = matchMedia('(pointer: coarse)').matches;
+            const mac = /Mac|iPhone|iPad/i.test(navigator.userAgent);
+            const lbl = touch ? 'Long-press the command' : mac ? 'Press ⌘C' : 'Press Ctrl+C';
+            done('manual', lbl, `${lbl} to copy.`);
+          };
+          if (navigator.clipboard?.writeText) {
+            navigator.clipboard.writeText(text).then(() => done('copied', 'Copied', 'Copied to clipboard.'), fallback);
+          } else {
+            fallback();
+          }
+        });
       })();
     </script>
   </head>

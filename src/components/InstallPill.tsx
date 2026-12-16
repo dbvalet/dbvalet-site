@@ -10,6 +10,7 @@ type MethodId = (typeof METHODS)[number]['id'];
 
 // The install action as a counter ticket: Brew | Cargo selector on top, command on the ticket, Copy on the stub.
 export function InstallPill() {
+  const [hydrated, setHydrated] = useState(false);
   const [method, setMethod] = useState<MethodId>('brew');
   const [canScrollRight, setCanScrollRight] = useState(false);
   const [scrollable, setScrollable] = useState(false);
@@ -17,6 +18,8 @@ export function InstallPill() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const commandRef = useRef<HTMLElement>(null);
   const active = METHODS.find((m) => m.id === method) ?? METHODS[0];
+
+  useEffect(() => setHydrated(true), []);
 
   const updateOverflow = () => {
     const el = scrollRef.current;
@@ -45,7 +48,7 @@ export function InstallPill() {
   };
 
   return (
-    <div className="ticket-wrap">
+    <div className="ticket-wrap" data-hydrated={hydrated ? 'true' : undefined}>
       <div className="flex items-end justify-between gap-2">
         <div className="ticket-tabs js-only" role="group" aria-label="Install method">
           {METHODS.map((m) => (

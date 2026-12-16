@@ -176,6 +176,13 @@ export function HeroTerminalDemo() {
     return () => window.clearTimeout(t);
   }, [playing, step]);
 
+  const pauseOnFocus = () => {
+    if (playing) {
+      setPlaying(false);
+      setPaused(true);
+    }
+  };
+
   const select = (n: Step, focus = false) => {
     setPlaying(false);
     setPaused(false);
@@ -330,6 +337,7 @@ export function HeroTerminalDemo() {
                 aria-controls="run-panel"
                 tabIndex={step === s.n ? 0 : -1}
                 onClick={() => select(s.n)}
+                onFocus={pauseOnFocus}
                 onKeyDown={(e) => onKeyDown(e, s.n)}
                 className="term-tab"
               >
@@ -350,8 +358,9 @@ export function HeroTerminalDemo() {
           role="tabpanel"
           aria-labelledby={`run-tab-${step}`}
           tabIndex={0}
+          onFocus={pauseOnFocus}
         >
-          <div className="term-body min-h-[17.5rem]">
+          <div className="term-body min-h-[14rem]">
             {LINES.map((l, i) => (
               <div
                 key={`${runId}-${i}`}

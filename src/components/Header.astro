@@ -3,7 +3,7 @@ import { ThemeToggle } from './ThemeToggle';
 import { VERSION, RELEASES_URL } from '../lib/release';
 
 const links = [
-  { href: '#playground', label: 'Break-ins' },
+  { href: '#playground', label: 'Proof' },
   { href: '#quickstart', label: 'Quickstart' },
   { href: '#how-it-works', label: 'How it works' },
   { href: '#works-with', label: 'Works with' },
@@ -14,7 +14,7 @@ const mobileLinks = [{ href: '#install', label: 'Install' }, ...links];
 ---
 
 <header class="sticky top-0 z-50 w-full border-b-[1.5px] border-[var(--rule)] bg-[var(--paper)]">
-  <div class="mx-auto flex h-14 max-w-[90rem] items-center justify-between gap-2 px-3 sm:px-6 lg:px-12">
+  <div class="mx-auto flex h-14 max-w-[90rem] items-center justify-between gap-2 px-3 sm:px-6 lg:px-8 xl:px-12">
     <div class="flex min-w-0 items-center gap-1.5 min-[390px]:gap-2 sm:gap-5">
       <a href="#" class="display inline-flex min-h-6 shrink-0 items-center gap-1.5 py-1 text-[1.375rem] leading-none tracking-[0.02em] normal-case min-[390px]:gap-2 min-[390px]:text-[1.625rem]">
         <svg viewBox="0 0 28 28" width="24" height="24" fill="none" class="h-5 w-5 shrink-0 min-[390px]:h-6 min-[390px]:w-6" aria-hidden="true">
@@ -38,7 +38,7 @@ const mobileLinks = [{ href: '#install', label: 'Install' }, ...links];
 
     <nav aria-label="Primary" class="hidden items-center gap-4 lg:flex xl:gap-6">
       {links.map((l) => (
-        <a href={l.href} class="link nav-link py-2.5 text-[0.9375rem] whitespace-nowrap text-[var(--ink-2)] no-underline">
+        <a href={l.href} class="link nav-link py-2.5 text-[0.9375rem] whitespace-nowrap">
           {l.label}
         </a>
       ))}
@@ -123,13 +123,9 @@ const mobileLinks = [{ href: '#install', label: 'Install' }, ...links];
 
   if (sections.length && navLinks.length) {
     let raf = 0;
-    const syncNav = () => {
-      raf = 0;
-      const line = Math.min(window.innerHeight * 0.3, 220);
-      let activeId: string | null = null;
-      for (const s of sections) {
-        if (s.el.getBoundingClientRect().top <= line) activeId = s.id;
-      }
+    let pinnedId: string | null = null;
+    let pinTimer = 0;
+    const applyActive = (activeId: string | null) => {
       for (const a of navLinks) {
         if (activeId && a.getAttribute('href') === `#${activeId}`) {
           a.setAttribute('aria-current', 'location');
@@ -138,9 +134,49 @@ const mobileLinks = [{ href: '#install', label: 'Install' }, ...links];
         }
       }
     };
+    const clearPin = () => {
+      pinnedId = null;
+      window.clearTimeout(pinTimer);
+    };
+    const syncNav = () => {
+      raf = 0;
+      if (pinnedId) {
+        applyActive(pinnedId);
+        return;
+      }
+      const line = Math.min(window.innerHeight * 0.3, 220);
+      let activeId: string | null = null;
+      for (const s of sections) {
+        if (s.el.getBoundingClientRect().top <= line) activeId = s.id;
+      }
+      applyActive(activeId);
+    };
     const onScroll = () => {
       if (!raf) raf = window.requestAnimationFrame(syncNav);
     };
+    for (const a of navLinks) {
+      a.addEventListener('click', () => {
+        const href = a.getAttribute('href') ?? '';
+        if (!href.startsWith('#')) return;
+        const id = href.slice(1);
+        if (!sectionIds.includes(id)) return;
+        pinnedId = id;
+        applyActive(id);
+        window.clearTimeout(pinTimer);
+        pinTimer = window.setTimeout(() => {
+          pinnedId = null;
+          syncNav();
+        }, 1200);
+      });
+    }
+    window.addEventListener('scrollend', () => {
+      if (pinnedId) {
+        clearPin();
+        syncNav();
+      }
+    }, { passive: true });
+    window.addEventListener('wheel', clearPin, { passive: true });
+    window.addEventListener('touchstart', clearPin, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
     syncNav();

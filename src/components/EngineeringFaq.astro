@@ -10,7 +10,7 @@ import PlateHead from './PlateHead.astro';
       {/* Native details/summary: answers stay in the DOM, open on find-in-page, and need no script. */}
       <details id="admin-login" class="faq border-b-[1.5px] border-[var(--rule)]" open>
         <summary class="faq-summary flex min-h-14 items-center justify-between gap-4 py-4">
-          <h3 class="display text-[1.5rem] leading-tight sm:text-[1.75rem]">What does dbvalet do with my admin login?</h3>
+          <span class="display text-[1.5rem] leading-tight sm:text-[1.75rem]">What does dbvalet do with my admin login?</span>
           <svg class="faq-mark shrink-0" viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M8 2v12M2 8h12" />
           </svg>
@@ -21,7 +21,12 @@ import PlateHead from './PlateHead.astro';
               It needs a login that is a superuser or has <code class="mono">CREATEROLE</code>. The database owner’s login is usually the right one, because dbvalet must be able to grant read access to your tables.
             </li>
             <li>
-              It uses it only to set up and tear down. Setup creates the group role <code class="mono">dbvalet_reader</code> and lets it read the schemas you pick. Each run creates a temporary login, moves its password expiry forward, ends its sessions and drops it. Two changes last: the admin login joins <code class="mono">dbvalet_reader</code>, and tables it creates later in those schemas become readable too. To revert later, <code class="mono">REVOKE</code> those grants and default privileges, then run <code class="mono">DROP ROLE dbvalet_reader</code>.
+              It uses it only to set up and tear down. Setup creates the group role <code class="mono">dbvalet_reader</code> and lets it read the schemas you pick. Each run creates a temporary login, moves its password expiry forward, ends its sessions and drops it. Two changes last: the admin login joins <code class="mono">dbvalet_reader</code>, and tables it creates later in those schemas become readable too. To revert later (for each schema you picked):
+              <pre class="mono mt-2 overflow-x-auto border border-[var(--rule-soft)] bg-[var(--paper-raised)] px-3 py-2 text-[0.78rem] leading-relaxed text-[var(--ink)]">{`REVOKE CONNECT ON DATABASE <db> FROM dbvalet_reader;
+REVOKE USAGE ON SCHEMA public FROM dbvalet_reader;
+REVOKE SELECT ON ALL TABLES IN SCHEMA public FROM dbvalet_reader;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE SELECT ON TABLES FROM dbvalet_reader;
+DROP ROLE dbvalet_reader;`}</pre>
             </li>
             <li>
               It stays in your OS keychain (macOS Keychain or a Secret Service on Linux), never in the agent’s environment. The agent gets a per-run token for <code class="mono">127.0.0.1</code>. Try dbvalet on a staging database first.
@@ -32,7 +37,7 @@ import PlateHead from './PlateHead.astro';
 
       <details id="why-proxy" class="faq border-b-[1.5px] border-[var(--rule)]">
         <summary class="faq-summary flex min-h-14 items-center justify-between gap-4 py-4">
-          <h3 class="display text-[1.5rem] leading-tight sm:text-[1.75rem]">Why a local proxy instead of handing the agent a temporary password?</h3>
+          <span class="display text-[1.5rem] leading-tight sm:text-[1.75rem]">Why a local proxy instead of handing the agent a temporary password?</span>
           <svg class="faq-mark shrink-0" viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M8 2v12M2 8h12" />
           </svg>
@@ -46,7 +51,7 @@ import PlateHead from './PlateHead.astro';
 
       <details id="write-role" class="faq border-b-[1.5px] border-[var(--rule)]">
         <summary class="faq-summary flex min-h-14 items-center justify-between gap-4 py-4">
-          <h3 class="display text-[1.5rem] leading-tight sm:text-[1.75rem]">Can the agent write?</h3>
+          <span class="display text-[1.5rem] leading-tight sm:text-[1.75rem]">Can the agent write?</span>
           <svg class="faq-mark shrink-0" viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M8 2v12M2 8h12" />
           </svg>
@@ -56,14 +61,14 @@ import PlateHead from './PlateHead.astro';
             Only through a role you set up for it. Create a group role with <code class="mono">NOLOGIN</code>, give it the grants you want the agent to have, and add it to <code class="mono">dbvalet.toml</code> as <code class="mono">writer = {'{'} member_of = "app_writer", read_only = false {'}'}</code>. <code class="mono">doctor</code> fails, and <code class="mono">run</code> refuses, a group role that is or belongs to a superuser, a role with <code class="mono">CREATEROLE</code>, <code class="mono">BYPASSRLS</code> or <code class="mono">REPLICATION</code>, or a built-in <code class="mono">pg_*</code> role. Start it with <code class="mono">dbvalet run --role writer -- claude</code>.
           </p>
           <p class="mt-3 max-w-[58ch]">
-            A known issue (<a class="link text-[var(--ink)]" href="https://github.com/dbvalet/dbvalet/issues/98" target="_blank" rel="noreferrer">#98</a>): a write run can <code class="mono">SET ROLE</code> to another role its group holds <code class="mono">SET</code> on, and teardown won’t hand back objects it creates as that role. The temporary login is still dropped.
+            Known write-run issues: a run can <code class="mono">SET ROLE</code> to another role its group holds <code class="mono">SET</code> on (<a class="link text-[var(--ink)]" href="https://github.com/dbvalet/dbvalet/issues/98" target="_blank" rel="noreferrer">#98</a>, leaving objects created as that role un-reassigned), or block its own drop by preparing a transaction after <code class="mono">SET ROLE</code> (<a class="link text-[var(--ink)]" href="https://github.com/dbvalet/dbvalet/issues/103" target="_blank" rel="noreferrer">#103</a>) or re-granting a <code class="mono">WITH GRANT OPTION</code> privilege (<a class="link text-[var(--ink)]" href="https://github.com/dbvalet/dbvalet/issues/104" target="_blank" rel="noreferrer">#104</a>). In each case the temporary password still expires.
           </p>
         </div>
       </details>
 
       <details id="cloud-providers" class="faq border-b-[1.5px] border-[var(--rule)]">
         <summary class="faq-summary flex min-h-14 items-center justify-between gap-4 py-4">
-          <h3 class="display text-[1.5rem] leading-tight sm:text-[1.75rem]">Does it work with Neon, Supabase, RDS and Aurora?</h3>
+          <span class="display text-[1.5rem] leading-tight sm:text-[1.75rem]">Does it work with Neon, Supabase, RDS and Aurora?</span>
           <svg class="faq-mark shrink-0" viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M8 2v12M2 8h12" />
           </svg>
@@ -77,7 +82,7 @@ import PlateHead from './PlateHead.astro';
 
       <details id="pg19-warning" class="faq border-b-[1.5px] border-[var(--rule)]">
         <summary class="faq-summary flex min-h-14 items-center justify-between gap-4 py-4">
-          <h3 class="display text-[1.5rem] leading-tight sm:text-[1.75rem]">Why does PostgreSQL 19 print “role password will expire soon”?</h3>
+          <span class="display text-[1.5rem] leading-tight sm:text-[1.75rem]">Why does PostgreSQL 19 print “role password will expire soon”?</span>
           <svg class="faq-mark shrink-0" viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M8 2v12M2 8h12" />
           </svg>
@@ -91,7 +96,7 @@ import PlateHead from './PlateHead.astro';
 
       <details id="headless-linux" class="faq border-b-[1.5px] border-[var(--rule)]">
         <summary class="faq-summary flex min-h-14 items-center justify-between gap-4 py-4">
-          <h3 class="display text-[1.5rem] leading-tight sm:text-[1.75rem]">Can I run it on a headless Linux machine?</h3>
+          <span class="display text-[1.5rem] leading-tight sm:text-[1.75rem]">Can I run it on a headless Linux machine?</span>
           <svg class="faq-mark shrink-0" viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M8 2v12M2 8h12" />
           </svg>

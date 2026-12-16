@@ -338,6 +338,7 @@ a {
     .nav-link:hover {
       color: var(--ink);
       text-decoration: underline;
+      text-decoration-color: currentColor;
     }
     .mobile-menu-link:hover {
       background: var(--ink);
@@ -354,6 +355,11 @@ a {
 
   .cat-pill {
     min-height: 1.75rem;
+  }
+
+  .nav-link {
+    color: var(--ink-2);
+    text-decoration: none;
   }
 
   .nav-link[aria-current="location"] {
@@ -673,6 +679,24 @@ a {
   .term-tab[aria-selected="true"] {
     color: var(--term-bg);
     background: var(--term-text);
+  }
+
+  /* Keep hero tabs and transport on one row at 1280-1439px laptop widths */
+  @media (min-width: 1280px) and (max-width: 1439px) {
+    .hero-term .term-bar {
+      gap: 0.25rem;
+      padding-inline: 0.375rem;
+    }
+    .hero-term .term-tab {
+      padding: 0 0.4rem;
+      font-size: 0.8125rem;
+      letter-spacing: 0.06em;
+    }
+    .hero-term .btn-term {
+      padding: 0 0.55rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+    }
   }
 
   /* Claim tag: paper in both themes */
