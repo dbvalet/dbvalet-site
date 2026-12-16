@@ -609,6 +609,9 @@ a {
     transform: rotate(-8deg);
   }
 
+  .brand-mark-plate { fill: light-dark(#16181a, #d4ae5c); }
+  .brand-mark-key { fill: light-dark(#c9a24a, #141517); }
+
   @media (pointer: coarse) {
     .term-tab,
     .btn-term,
